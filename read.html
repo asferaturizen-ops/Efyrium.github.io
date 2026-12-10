@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Чтение — Efyrium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background: #030712; color: #e2e8f0; }
+    .font-cinzel { font-family: Cinzel, serif; }
+    .reader-body {
+      font-family: Lora, Georgia, serif;
+      font-size: 18px;
+      line-height: 1.85;
+      color: #e0f2fe;
+    }
+    .reader-body p { margin: 0 0 1.1em; }
+    .fx-glow { color: #7dd3fc; text-shadow: 0 0 12px #38bdf8; }
+    .fx-moon { color: #f8fafc; text-shadow: 0 0 14px #e0f2fe, 0 0 24px #7dd3fc; }
+    .fx-blood { color: #f87171; text-shadow: 0 0 10px #ef4444; }
+    .fx-fire { color: #fb923c; text-shadow: 0 0 10px rgba(249,115,22,.5); }
+    .fx-ice { color: #a5f3fc; text-shadow: 0 0 10px rgba(34,211,238,.45); }
+    .fx-gold { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,.45); }
+    .fx-shadow { color: #94a3b8; }
+    .fx-pulse { animation: softPulse 2.4s ease-in-out infinite; }
+    @keyframes softPulse { 0%,100%{ opacity:1 } 50%{ opacity:.75 } }
+  </style>
+</head>
+<body class="min-h-screen">
+  <header class="fixed top-0 inset-x-0 z-40 bg-[#030712]/90 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-2xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
+      <a id="back-link" href="index.html" class="text-slate-400 text-sm shrink-0">←</a>
+      <div class="min-w-0 text-center flex-1">
+        <div id="book-title" class="font-cinzel text-sm text-white truncate">Книга</div>
+        <div id="ch-label" class="text-[10px] text-sky-400/80 truncate">Глава</div>
+      </div>
+      <button id="btn-ch" class="p-2 text-slate-400 text-sm">☰</button>
+    </div>
+  </header>
+
+  <aside id="ch-panel" class="fixed top-0 left-0 h-full w-64 -translate-x-full transition-transform z-50 bg-[#071018]/98 border-r border-sky-500/15 overflow-y-auto">
+    <div class="p-4">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="font-cinzel text-white text-sm">Главы</h2>
+        <button id="close-ch" class="text-slate-400">✕</button>
+      </div>
+      <div id="ch-list" class="space-y-1"></div>
+    </div>
+  </aside>
+  <div id="backdrop" class="fixed inset-0 bg-black/40 opacity-0 pointer-events-none transition-opacity z-40"></div>
+
+  <main class="pt-16 pb-24 px-4 max-w-2xl mx-auto">
+    <div class="text-center mb-8">
+      <p id="ch-num" class="text-sky-400/70 text-xs tracking-[0.16em] uppercase mb-1.5">Глава</p>
+      <h1 id="ch-title" class="font-cinzel text-2xl text-white mb-2">—</h1>
+      <div class="w-10 h-px bg-gradient-to-r from-transparent via-sky-400/40 to-transparent mx-auto"></div>
+    </div>
+    <div id="content" class="reader-body"></div>
+    <div class="flex items-center justify-between mt-10 pt-6 border-t border-white/5">
+      <button id="prev" class="px-4 py-2 rounded-full border border-white/10 text-xs text-slate-400 disabled:opacity-30">← Назад</button>
+      <span class="text-[10px] text-slate-500"><span id="cur">1</span> / <span id="total">1</span></span>
+      <button id="next" class="px-4 py-2 rounded-full bg-sky-600/25 border border-sky-400/35 text-sky-200 text-xs">Далее →</button>
+    </div>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const bookId = params.get('id');
+    let chIndex = Math.max(0, (parseInt(params.get('ch'), 10) || 1) - 1);
+
+    const book = bookId ? EfyStore.getBook(bookId) : null;
+
+    if (!book || book.isOfficial) {
+      // Official book uses the atmospheric reader
+      location.replace(book && book.isOfficial ? 'reader.html' : 'index.html');
+    } else if (book.status === 'draft' && book.authorId !== EfyStore.getProfile().id) {
+      document.getElementById('content').innerHTML = '<p class="text-slate-400 text-center">Эта книга скрыта автором.</p>';
+    } else {
+      init();
+    }
+
+    function init() {
+      document.title = book.title + ' — Efyrium';
+      document.getElementById('book-title').textContent = book.title;
+      document.getElementById('back-link').href = 'book.html?id=' + encodeURIComponent(book.id);
+
+      const chapters = book.chapters || [];
+      if (!chapters.length) {
+        document.getElementById('content').innerHTML = '<p class="text-slate-400 text-center">В этой книге пока нет глав.</p>';
+        document.getElementById('prev').disabled = true;
+        document.getElementById('next').disabled = true;
+        return;
+      }
+
+      if (chIndex >= chapters.length) chIndex = 0;
+
+      function render() {
+        const ch = chapters[chIndex];
+        document.getElementById('ch-num').textContent = 'Глава ' + ch.num;
+        document.getElementById('ch-title').textContent = ch.title || 'Без названия';
+        document.getElementById('ch-label').textContent = 'Глава ' + ch.num + ' · ' + (ch.title || '');
+        document.getElementById('content').innerHTML = ch.html || '<p></p>';
+        document.getElementById('cur').textContent = chIndex + 1;
+        document.getElementById('total').textContent = chapters.length;
+        document.getElementById('prev').disabled = chIndex <= 0;
+        document.getElementById('next').disabled = chIndex >= chapters.length - 1;
+
+        // reading progress
+        try {
+          EfyStore.setReadingProgress(book.id, ch.id, 50);
+        } catch (e) {}
+
+        // update URL without reload
+        const u = new URL(location.href);
+        u.searchParams.set('id', book.id);
+        u.searchParams.set('ch', String(ch.num));
+        history.replaceState(null, '', u);
+
+        renderChList();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function renderChList() {
+        const list = document.getElementById('ch-list');
+        list.innerHTML = chapters.map((ch, i) => `
+          <button type="button" data-i="${i}" class="w-full text-left px-3 py-2.5 rounded-xl border ${i === chIndex ? 'border-sky-500/40 bg-sky-900/30' : 'border-transparent hover:bg-white/5'}">
+            <span class="text-[10px] ${i === chIndex ? 'text-sky-400' : 'text-slate-500'}">Глава ${ch.num}</span>
+            <p class="text-sm ${i === chIndex ? 'text-white' : 'text-slate-300'} mt-0.5">${escapeHtml(ch.title)}</p>
+          </button>`).join('');
+        list.querySelectorAll('[data-i]').forEach(btn => {
+          btn.onclick = () => { chIndex = +btn.dataset.i; closePanel(); render(); };
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
+      }
+
+      function openPanel() {
+        document.getElementById('ch-panel').classList.remove('-translate-x-full');
+        document.getElementById('backdrop').classList.remove('opacity-0', 'pointer-events-none');
+      }
+      function closePanel() {
+        document.getElementById('ch-panel').classList.add('-translate-x-full');
+        document.getElementById('backdrop').classList.add('opacity-0', 'pointer-events-none');
+      }
+
+      document.getElementById('btn-ch').onclick = openPanel;
+      document.getElementById('close-ch').onclick = closePanel;
+      document.getElementById('backdrop').onclick = closePanel;
+      document.getElementById('prev').onclick = () => { if (chIndex > 0) { chIndex--; render(); } };
+      document.getElementById('next').onclick = () => { if (chIndex < chapters.length - 1) { chIndex++; render(); } };
+
+      render();
+    }
+  </script>
+</body>
+</html>
