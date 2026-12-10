@@ -1,6 +1,6 @@
 /**
- * theme-boot.js — MUST load in <head> without defer/async.
- * Applies saved VIP theme from localStorage before body paints → no color flash.
+ * theme-boot.js — load in <head> WITHOUT defer/async.
+ * Sets theme from localStorage before first paint (no blue→theme flash).
  */
 (function () {
   var PRESETS = {
@@ -19,8 +19,7 @@
     var st = JSON.parse(localStorage.getItem('efy_vip_theme_v1') || '{}') || {};
     if (st.customActive && st.custom) t = st.custom;
     else if (st.presetId && PRESETS[st.presetId]) t = PRESETS[st.presetId];
-    // also respect old brand accent if no vip theme set
-    if (!st.presetId && !st.customActive) {
+    else {
       var brand = JSON.parse(localStorage.getItem('efy_site_brand') || '{}') || {};
       if (brand.accent) t = Object.assign({}, t, { accent: brand.accent });
     }
@@ -35,15 +34,19 @@
   r.style.setProperty('--efy-accent2', t.accent2 || '#2563eb');
   r.style.setProperty('--efy-border', t.border || 'rgba(56,189,248,0.28)');
   r.style.setProperty('--efy-panel', t.panel || 'rgba(7,16,24,0.97)');
-
-  // Paint html immediately so first frame is already themed
-  r.style.background = (t.bg || '#030712');
+  r.style.background = t.bg || '#030712';
   r.style.color = t.text || '#e2e8f0';
+  r.classList.add('efy-theme-ready');
 
-  var s = document.createElement('style');
-  s.id = 'efy-theme-boot';
+  var s = document.getElementById('efy-theme-boot');
+  if (!s) {
+    s = document.createElement('style');
+    s.id = 'efy-theme-boot';
+    (document.head || r).appendChild(s);
+  }
   s.textContent =
     'html,body{background:linear-gradient(180deg,var(--efy-bg),var(--efy-bg2)) fixed!important;color:var(--efy-text)!important;}' +
-    'body{margin:0;min-height:100%;}';
-  document.documentElement.appendChild(s);
+    'body{margin:0;min-height:100%;}' +
+    'html:not(.efy-theme-ready) body{opacity:0!important}' +
+    'html.efy-theme-ready body{opacity:1!important}';
 })();
