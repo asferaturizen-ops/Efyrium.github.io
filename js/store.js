@@ -320,3 +320,19 @@
     searchBooks: searchBooks, OFFICIAL_BOOK: OFFICIAL_BOOK,
   };
 })(window);
+
+/* auto-load brand + studio helpers */
+(function () {
+  function load(src) {
+    if (document.querySelector('script[src="' + src + '"]')) return;
+    var s = document.createElement('script');
+    s.src = src;
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+  function go() {
+    load('js/brand.js');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
+  else go();
+})();
