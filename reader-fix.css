@@ -1,7 +1,39 @@
-/* Hide the thin center line that distracted from reading */
+/* Hide old center focus line */
 .spotlight::after {
   display: none !important;
   content: none !important;
   opacity: 0 !important;
   height: 0 !important;
 }
+
+/* Author chapter text effects (must match studio) */
+.fx-glow { color: #7dd3fc; text-shadow: 0 0 12px #38bdf8; }
+.fx-moon { color: #f8fafc; text-shadow: 0 0 14px #e0f2fe, 0 0 24px #7dd3fc; }
+.fx-fire { color: #fb923c; text-shadow: 0 0 10px #f97316; animation: efyPulse 1.2s ease-in-out infinite; }
+.fx-ice { color: #a5f3fc; text-shadow: 0 0 12px #22d3ee; }
+.fx-water { color: #38bdf8; text-shadow: 0 0 10px #0ea5e9; animation: efyFade 2s ease-in-out infinite; }
+.fx-grass { color: #4ade80; text-shadow: 0 0 8px #22c55e; }
+.fx-shadow { color: #94a3b8; text-shadow: 2px 2px 0 #0f172a; }
+.fx-shake { display: inline-block; animation: efyShake 0.45s ease-in-out infinite; }
+.fx-float { display: inline-block; animation: efyFloat 2.4s ease-in-out infinite; }
+.fx-fade { animation: efyFade 2s ease-in-out infinite; }
+.fx-pulse { animation: efyPulse 1.4s ease-in-out infinite; }
+.fx-rainbow {
+  background: linear-gradient(90deg, #f87171, #fbbf24, #4ade80, #22d3ee, #c084fc);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.fx-gold { color: #fbbf24; text-shadow: 0 0 10px #f59e0b; }
+.fx-blood { color: #f87171; text-shadow: 0 0 10px #ef4444; }
+.fx-neon { color: #22d3ee; text-shadow: 0 0 8px #22d3ee, 0 0 16px #a855f7; }
+.fx-sword { color: #e2e8f0; letter-spacing: 0.04em; text-shadow: 0 1px 0 #64748b; }
+.fx-beast { color: #fb923c; font-weight: 700; text-shadow: 0 0 8px #ea580c; }
+
+@keyframes efyPulse { 50% { filter: brightness(1.35); } }
+@keyframes efyShake {
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+@keyframes efyFloat { 50% { transform: translateY(-4px); } }
+@keyframes efyFade { 50% { opacity: 0.45; } }
