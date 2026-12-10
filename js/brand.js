@@ -1,4 +1,4 @@
-/** Apply admin site brand + auto-load studio helpers */
+/** Apply admin site brand + load page helpers */
 (function () {
   function applyBrand() {
     var brand = {};
@@ -37,12 +37,27 @@
     document.head.appendChild(s);
   }
 
+  function loadCss(href) {
+    if (document.querySelector('link[href*="' + href.split('?')[0] + '"]')) return;
+    var l = document.createElement('link');
+    l.rel = 'stylesheet';
+    l.href = href;
+    document.head.appendChild(l);
+  }
+
   function boot() {
     applyBrand();
     var path = (location.pathname || '').toLowerCase();
     if (path.indexOf('studio') >= 0) {
+      loadCss('fx-library.css?v=2');
       loadScript('js/studio-crop.js');
       loadScript('js/studio-boost.js');
+    }
+    if (path.indexOf('reader') >= 0 || path.indexOf('read') >= 0) {
+      loadCss('fx-library.css?v=2');
+    }
+    if (path.indexOf('index') >= 0 || path.endsWith('/') || path === '' || path.indexOf('efyrium') >= 0) {
+      loadScript('js/search-people.js');
     }
   }
 
