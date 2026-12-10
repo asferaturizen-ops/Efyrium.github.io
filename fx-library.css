@@ -1,93 +1,19 @@
-/* Efyrium FX Library — distinct living text styles + chapter backgrounds */
+/* Efyrium FX Library — text styles + real paragraph backgrounds (behind text) */
 
 /* === TEXT EFFECTS === */
-.fx-titan{
-  font-weight:800;letter-spacing:.04em;
-  background:linear-gradient(180deg,#fff7ed 0%,#fbbf24 35%,#ea580c 70%,#7f1d1d 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 0 #7f1d1d) drop-shadow(0 0 12px #f97316);
-  animation:fxHeat 1.2s ease-in-out infinite alternate;
-}
-.fx-blood{
-  color:#fecaca;font-weight:700;
-  text-shadow:0 2px 0 #7f1d1d,0 4px 6px #450a0a,0 0 14px #ef4444;
-  animation:fxDrip 2.2s ease-in-out infinite;
-}
-.fx-blood2{
-  color:#ff1a1a;font-weight:800;letter-spacing:.02em;
-  text-shadow:0 0 8px #ff0000,0 6px 0 #5c0000,0 10px 12px rgba(120,0,0,.6);
-  animation:fxBleed 1.8s ease-in-out infinite;
-}
-.fx-sword{
-  font-weight:800;letter-spacing:.06em;
-  background:linear-gradient(135deg,#e0e7ff 0%,#a5b4fc 25%,#6366f1 50%,#c4b5fd 75%,#f8fafc 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 3px 2px rgba(15,23,42,.55)) drop-shadow(0 0 10px rgba(99,102,241,.45));
-  animation:fxShine 2.5s linear infinite;
-}
-.fx-sand{
-  color:#f5d0a9;font-weight:600;
-  text-shadow:1px 1px 0 #c4a484,2px 2px 0 #a67c52,0 0 8px rgba(180,140,90,.35);
-  filter:contrast(1.05);
-}
-.fx-moss{
-  color:#bbf7d0;font-weight:700;
-  text-shadow:0 0 8px #22c55e,0 2px 0 #14532d,0 0 20px rgba(34,197,94,.35);
-  animation:fxGrow 3s ease-in-out infinite;
-}
-.fx-poison{
-  color:#d9f99d;font-weight:800;
-  text-shadow:0 0 6px #a3e635,0 0 16px #65a30d,0 0 28px #3f6212;
-  animation:fxToxic 1.4s ease-in-out infinite;
-}
-.fx-flam{
-  color:#fff7ed;font-weight:900;
-  text-shadow:
-    0 -2px 4px #fdba74,
-    0 -6px 10px #f97316,
-    0 -12px 20px #ea580c,
-    0 -18px 30px #dc2626,
-    0 2px 2px #7f1d1d;
-  animation:fxFlame 0.22s ease-in-out infinite alternate;
-}
-.fx-space{
-  font-weight:800;letter-spacing:.08em;
-  color:#e0f2fe;
-  text-shadow:
-    0 0 4px #22d3ee,
-    0 0 12px #06b6d4,
-    0 0 24px #0284c7,
-    0 0 40px #1e3a8a;
-  animation:fxNeon 1.6s ease-in-out infinite alternate;
-}
-.fx-icecold{
-  font-weight:800;
-  background:linear-gradient(180deg,#f0f9ff 0%,#7dd3fc 40%,#0ea5e9 70%,#0369a1 100%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 2px 2px rgba(3,105,161,.5)) drop-shadow(0 0 10px rgba(125,211,252,.5));
-  animation:fxFrost 2s ease-in-out infinite alternate;
-}
-.fx-winter{
-  color:#e0f2fe;font-weight:800;
-  text-shadow:0 2px 0 #94a3b8,0 4px 0 #64748b,0 0 12px #fff,0 8px 16px rgba(148,163,184,.4);
-  animation:fxSnow 2.8s ease-in-out infinite;
-}
-.fx-frost{
-  font-weight:800;
-  background:linear-gradient(160deg,#f8fafc,#bae6fd 40%,#7dd3fc 70%,#38bdf8);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-  filter:drop-shadow(0 1px 0 #e2e8f0) drop-shadow(0 0 8px #7dd3fc);
-}
-.fx-purefire{
-  color:#ffedd5;font-weight:900;
-  text-shadow:
-    0 0 2px #fff,
-    0 0 8px #fbbf24,
-    0 0 16px #f97316,
-    0 0 28px #ef4444,
-    0 0 40px #b91c1c;
-  animation:fxPureFire 0.18s linear infinite alternate;
-}
+.fx-titan{font-weight:800;letter-spacing:.04em;background:linear-gradient(180deg,#fff7ed 0%,#fbbf24 35%,#ea580c 70%,#7f1d1d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #7f1d1d) drop-shadow(0 0 12px #f97316);animation:fxHeat 1.2s ease-in-out infinite alternate}
+.fx-blood{color:#fecaca;font-weight:700;text-shadow:0 2px 0 #7f1d1d,0 4px 6px #450a0a,0 0 14px #ef4444;animation:fxDrip 2.2s ease-in-out infinite}
+.fx-blood2{color:#ff1a1a;font-weight:800;letter-spacing:.02em;text-shadow:0 0 8px #ff0000,0 6px 0 #5c0000,0 10px 12px rgba(120,0,0,.6);animation:fxBleed 1.8s ease-in-out infinite}
+.fx-sword{font-weight:800;letter-spacing:.06em;background:linear-gradient(135deg,#e0e7ff 0%,#a5b4fc 25%,#6366f1 50%,#c4b5fd 75%,#f8fafc 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 2px rgba(15,23,42,.55)) drop-shadow(0 0 10px rgba(99,102,241,.45));animation:fxShine 2.5s linear infinite}
+.fx-sand{color:#f5d0a9;font-weight:600;text-shadow:1px 1px 0 #c4a484,2px 2px 0 #a67c52,0 0 8px rgba(180,140,90,.35)}
+.fx-moss{color:#bbf7d0;font-weight:700;text-shadow:0 0 8px #22c55e,0 2px 0 #14532d,0 0 20px rgba(34,197,94,.35);animation:fxGrow 3s ease-in-out infinite}
+.fx-poison{color:#d9f99d;font-weight:800;text-shadow:0 0 6px #a3e635,0 0 16px #65a30d,0 0 28px #3f6212;animation:fxToxic 1.4s ease-in-out infinite}
+.fx-flam{color:#fff7ed;font-weight:900;text-shadow:0 -2px 4px #fdba74,0 -6px 10px #f97316,0 -12px 20px #ea580c,0 -18px 30px #dc2626,0 2px 2px #7f1d1d;animation:fxFlame .22s ease-in-out infinite alternate}
+.fx-space{font-weight:800;letter-spacing:.08em;color:#e0f2fe;text-shadow:0 0 4px #22d3ee,0 0 12px #06b6d4,0 0 24px #0284c7,0 0 40px #1e3a8a;animation:fxNeon 1.6s ease-in-out infinite alternate}
+.fx-icecold{font-weight:800;background:linear-gradient(180deg,#f0f9ff 0%,#7dd3fc 40%,#0ea5e9 70%,#0369a1 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 2px rgba(3,105,161,.5)) drop-shadow(0 0 10px rgba(125,211,252,.5));animation:fxFrost 2s ease-in-out infinite alternate}
+.fx-winter{color:#e0f2fe;font-weight:800;text-shadow:0 2px 0 #94a3b8,0 4px 0 #64748b,0 0 12px #fff,0 8px 16px rgba(148,163,184,.4);animation:fxSnow 2.8s ease-in-out infinite}
+.fx-frost{font-weight:800;background:linear-gradient(160deg,#f8fafc,#bae6fd 40%,#7dd3fc 70%,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #e2e8f0) drop-shadow(0 0 8px #7dd3fc)}
+.fx-purefire{color:#ffedd5;font-weight:900;text-shadow:0 0 2px #fff,0 0 8px #fbbf24,0 0 16px #f97316,0 0 28px #ef4444,0 0 40px #b91c1c;animation:fxPureFire .18s linear infinite alternate}
 .fx-glow{color:#7dd3fc;text-shadow:0 0 8px #38bdf8,0 0 22px #0ea5e9;animation:fxPulse 1.5s ease-in-out infinite}
 .fx-moon{color:#f8fafc;text-shadow:0 0 10px #e0f2fe,0 0 28px #7dd3fc;animation:fxPulse 2s ease-in-out infinite}
 .fx-gold{color:#fde68a;text-shadow:0 0 10px #fbbf24,0 0 24px #f59e0b;animation:fxPulse 1.8s ease-in-out infinite}
@@ -139,61 +65,103 @@
 @keyframes fxWave{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px) skewX(-2deg)}}
 @keyframes fxSpark{from{filter:brightness(1)}to{filter:brightness(1.5)}}
 
-/* === CHAPTER BACKGROUND LAYERS (scroll with content) === */
-.ch-bg{
-  pointer-events:none;position:relative;margin:1.2rem 0;min-height:120px;
-  border-radius:16px;overflow:hidden;isolation:isolate;
+/* === REAL PARAGRAPH BACKGROUNDS (behind text, no label, no extra gap) === */
+.p-bg,
+[data-bg]{
+  position:relative;
+  isolation:isolate;
+  border-radius:14px;
+  padding:.35em .55em;
+  margin:.15em 0;
 }
-.ch-bg-inner{position:absolute;inset:0;opacity:.55;z-index:0}
-.ch-bg-label{position:relative;z-index:1;font-size:10px;color:rgba(255,255,255,.35);padding:8px 12px;text-transform:uppercase;letter-spacing:.12em}
-.ch-bg-fire .ch-bg-inner{
+.p-bg::before,
+[data-bg]::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  border-radius:inherit;
+  pointer-events:none;
+  opacity:.55;
+}
+
+.p-bg-fire::before,[data-bg="fire"]::before{
   background:
-    radial-gradient(ellipse 80% 60% at 50% 100%,rgba(249,115,22,.55),transparent 70%),
-    radial-gradient(ellipse 40% 40% at 20% 80%,rgba(239,68,68,.35),transparent 60%),
-    linear-gradient(180deg,transparent,rgba(127,29,29,.25));
+    radial-gradient(ellipse 90% 70% at 50% 110%,rgba(249,115,22,.55),transparent 65%),
+    radial-gradient(ellipse 45% 50% at 15% 90%,rgba(239,68,68,.4),transparent 60%),
+    linear-gradient(180deg,rgba(127,29,29,.12),rgba(69,10,10,.2));
   animation:bgFlicker 1.5s ease-in-out infinite alternate;
 }
-.ch-bg-blood .ch-bg-inner{
+.p-bg-blood::before,[data-bg="blood"]::before{
   background:
-    radial-gradient(circle at 20% 30%,rgba(185,28,28,.35),transparent 40%),
-    radial-gradient(circle at 70% 60%,rgba(127,29,29,.3),transparent 45%),
-    radial-gradient(circle at 40% 80%,rgba(69,10,10,.4),transparent 35%);
+    radial-gradient(circle at 18% 28%,rgba(185,28,28,.4),transparent 42%),
+    radial-gradient(circle at 72% 62%,rgba(127,29,29,.35),transparent 48%),
+    radial-gradient(circle at 42% 88%,rgba(69,10,10,.45),transparent 38%);
   animation:bgPulse 3s ease-in-out infinite;
 }
-.ch-bg-rain .ch-bg-inner{
-  background:repeating-linear-gradient(180deg,transparent,transparent 8px,rgba(125,211,252,.08) 9px,transparent 12px);
-  animation:bgRain .6s linear infinite;
+.p-bg-rain::before,[data-bg="rain"]::before{
+  background:
+    repeating-linear-gradient(185deg,transparent 0 10px,rgba(125,211,252,.1) 11px,transparent 14px),
+    linear-gradient(180deg,rgba(14,165,233,.08),rgba(7,89,133,.12));
+  animation:bgRain .55s linear infinite;
 }
-.ch-bg-waterfall .ch-bg-inner{
-  background:linear-gradient(180deg,rgba(56,189,248,.15),rgba(14,165,233,.25) 40%,rgba(7,89,133,.2));
-  animation:bgFall 1.2s linear infinite;
+.p-bg-waterfall::before,[data-bg="waterfall"]::before{
+  background:
+    linear-gradient(180deg,rgba(56,189,248,.12),rgba(14,165,233,.28) 45%,rgba(7,89,133,.18));
+  animation:bgFall 1.1s linear infinite;
 }
-.ch-bg-fog .ch-bg-inner{
-  background:radial-gradient(ellipse at 50% 50%,rgba(148,163,184,.2),transparent 70%);
+.p-bg-fog::before,[data-bg="fog"]::before{
+  background:radial-gradient(ellipse at 50% 50%,rgba(148,163,184,.28),transparent 70%);
   animation:bgFog 4s ease-in-out infinite;
 }
-.ch-bg-void .ch-bg-inner{
-  background:radial-gradient(circle at 50% 50%,rgba(88,28,135,.35),rgba(15,23,42,.5) 70%);
+.p-bg-void::before,[data-bg="void"]::before{
+  background:radial-gradient(circle at 50% 50%,rgba(88,28,135,.4),rgba(15,23,42,.35) 72%);
   animation:bgPulse 2.5s ease-in-out infinite;
 }
-.ch-bg-forest .ch-bg-inner{
+.p-bg-forest::before,[data-bg="forest"]::before{
   background:
-    radial-gradient(ellipse at 30% 80%,rgba(22,101,52,.35),transparent 50%),
-    radial-gradient(ellipse at 70% 60%,rgba(20,83,45,.3),transparent 45%);
+    radial-gradient(ellipse at 28% 85%,rgba(22,101,52,.4),transparent 55%),
+    radial-gradient(ellipse at 72% 55%,rgba(20,83,45,.32),transparent 48%),
+    linear-gradient(180deg,transparent,rgba(6,40,20,.18));
 }
-.ch-bg-stars .ch-bg-inner{
+.p-bg-stars::before,[data-bg="stars"]::before{
   background:
-    radial-gradient(1px 1px at 20% 30%,#fff,transparent),
-    radial-gradient(1px 1px at 40% 70%,#a5f3fc,transparent),
-    radial-gradient(1.5px 1.5px at 70% 20%,#fff,transparent),
-    radial-gradient(1px 1px at 85% 55%,#c4b5fd,transparent),
-    radial-gradient(1px 1px at 10% 80%,#e0f2fe,transparent);
-  background-size:100% 100%;
+    radial-gradient(1.2px 1.2px at 18% 28%,#fff,transparent),
+    radial-gradient(1px 1px at 42% 68%,#a5f3fc,transparent),
+    radial-gradient(1.5px 1.5px at 72% 22%,#fff,transparent),
+    radial-gradient(1px 1px at 88% 52%,#c4b5fd,transparent),
+    radial-gradient(1px 1px at 12% 78%,#e0f2fe,transparent),
+    linear-gradient(180deg,rgba(15,23,42,.15),rgba(30,27,75,.2));
   animation:bgTwinkle 3s ease-in-out infinite;
 }
-@keyframes bgFlicker{from{opacity:.45}to{opacity:.7}}
-@keyframes bgPulse{0%,100%{opacity:.4}50%{opacity:.65}}
-@keyframes bgRain{from{background-position:0 0}to{background-position:0 40px}}
-@keyframes bgFall{from{background-position:0 0}to{background-position:0 60px}}
-@keyframes bgFog{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.08);opacity:.55}}
-@keyframes bgTwinkle{0%,100%{opacity:.5}50%{opacity:.85}}
+
+/* Legacy empty blocks: collapse labels, don't steal layout */
+.ch-bg{position:relative;min-height:0!important;height:0!important;margin:0!important;padding:0!important;overflow:visible!important;border:none!important}
+.ch-bg-inner{display:none!important}
+.ch-bg-label{display:none!important;height:0!important;overflow:hidden!important}
+
+@keyframes bgFlicker{from{opacity:.42}to{opacity:.72}}
+@keyframes bgPulse{0%,100%{opacity:.4}50%{opacity:.7}}
+@keyframes bgRain{from{background-position:0 0}to{background-position:0 36px}}
+@keyframes bgFall{from{background-position:0 0}to{background-position:0 56px}}
+@keyframes bgFog{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(1.06);opacity:.58}}
+@keyframes bgTwinkle{0%,100%{opacity:.5}50%{opacity:.9}}
+
+/* Floating selection toolbar */
+#efy-float-bar{
+  position:fixed;z-index:9999;display:none;
+  max-width:min(96vw,380px);
+  padding:8px;border-radius:14px;
+  background:rgba(7,16,24,.96);
+  border:1px solid rgba(56,189,248,.35);
+  box-shadow:0 12px 40px rgba(0,0,0,.55);
+  backdrop-filter:blur(12px);
+  gap:6px;flex-wrap:wrap;align-items:center;
+}
+#efy-float-bar.open{display:flex}
+#efy-float-bar button,#efy-float-bar label{
+  font-size:11px;padding:6px 8px;border-radius:8px;
+  border:1px solid rgba(255,255,255,.12);color:#e2e8f0;background:transparent;
+}
+#efy-float-bar input[type=range]{width:72px;accent-color:#38bdf8}
+#efy-float-bar input[type=color]{width:22px;height:22px;padding:0;border:none;background:transparent}
