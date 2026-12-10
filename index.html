@@ -5,27 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Efyrium — Живые книги</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <style>
-    :root { --bg: #030712; }
-    body { font-family: Inter, system-ui, sans-serif; background: var(--bg); color: #e2e8f0; }
+    body { font-family: Inter, system-ui, sans-serif; background: #030712; color: #e2e8f0; }
     .font-display { font-family: 'Playfair Display', Cinzel, serif; }
     .font-cinzel { font-family: Cinzel, serif; }
     .book-cover {
       background: linear-gradient(160deg, #0c1929 0%, #071018 40%, #0a1628 100%);
-      box-shadow: 0 25px 50px -12px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255,255,255,0.06);
     }
     .book-cover.warrior {
       background:
         radial-gradient(ellipse 80% 50% at 50% 20%, rgba(56,189,248,0.35), transparent 55%),
-        radial-gradient(ellipse 60% 40% at 50% 80%, rgba(14,165,233,0.15), transparent),
         linear-gradient(165deg, #0a1525 0%, #061018 50%, #030a12 100%);
     }
-    .safe-bottom { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body class="min-h-screen overflow-x-hidden">
-  <!-- Nav -->
   <nav class="fixed top-0 inset-x-0 z-50 bg-[#030712]/85 backdrop-blur-2xl border-b border-sky-500/10">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
       <a href="index.html" class="flex items-center gap-2.5">
@@ -38,14 +33,13 @@
         </div>
       </a>
       <div class="flex items-center gap-1">
-        <a href="studio.html" class="px-3 py-2 rounded-full text-xs text-sky-200/90 hover:bg-sky-500/10 transition">Студия</a>
-        <a href="#telegram" class="px-3 py-2 rounded-full text-xs text-slate-400 hover:text-sky-300 transition">Telegram</a>
+        <a href="studio.html" class="px-3 py-2 rounded-full text-xs text-sky-200/90 hover:bg-sky-500/10">Студия</a>
+        <a id="nav-auth" href="auth.html" class="px-3 py-2 rounded-full text-xs text-slate-400 hover:text-sky-300">Вход</a>
       </div>
     </div>
   </nav>
 
-  <!-- Hero -->
-  <header class="relative pt-24 pb-12 px-4">
+  <header class="relative pt-24 pb-10 px-4">
     <div class="absolute top-20 left-1/2 -translate-x-1/2 w-[420px] h-[280px] bg-sky-600/15 rounded-full blur-[100px] pointer-events-none"></div>
     <div class="relative max-w-3xl mx-auto text-center">
       <p class="text-sky-400/80 text-[11px] tracking-[0.28em] uppercase mb-4">Новое поколение литературы</p>
@@ -53,151 +47,151 @@
         <span class="bg-gradient-to-b from-sky-100 via-cyan-100 to-sky-300 bg-clip-text text-transparent">Книги, которые дышат</span>
       </h1>
       <p class="text-slate-400 text-[15px] max-w-md mx-auto leading-relaxed mb-8">
-        Читай с живой атмосферой. Создавай свои книги. Сохраняй избранное. Всё — в одном месте.
+        Читай с атмосферой. Создавай свои книги. Свой аккаунт — по нику и GOD-KOD.
       </p>
       <div class="flex flex-wrap justify-center gap-3">
-        <a href="#library" class="px-7 py-3 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-medium shadow-xl shadow-sky-900/40 active:scale-[0.98] transition">Смотреть книги</a>
-        <a href="studio.html" class="px-7 py-3 rounded-full border border-sky-400/35 text-sky-100 text-sm hover:bg-sky-500/10 active:scale-[0.98] transition">Создать книгу</a>
+        <a href="#library" class="px-7 py-3 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-medium shadow-xl shadow-sky-900/40">Смотреть книги</a>
+        <a href="studio.html" class="px-7 py-3 rounded-full border border-sky-400/35 text-sky-100 text-sm">Студия</a>
       </div>
     </div>
   </header>
 
-  <!-- Library -->
   <section id="library" class="px-4 pb-16">
     <div class="max-w-5xl mx-auto">
-      <div class="flex items-end justify-between mb-6">
-        <div>
-          <h2 class="font-cinzel text-xl text-white">Библиотека</h2>
-          <p class="text-xs text-slate-500 mt-1">Обложки · лайки · избранное</p>
-        </div>
-        <div class="flex gap-2 text-xs">
-          <button id="filter-all" class="px-3 py-1.5 rounded-full bg-sky-900/40 border border-sky-500/30 text-sky-200">Все</button>
-          <button id="filter-fav" class="px-3 py-1.5 rounded-full border border-white/10 text-slate-400">Избранное</button>
-        </div>
+      <div class="mb-4">
+        <input id="search" type="search" placeholder="Поиск: название, автор, жанр…"
+          class="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/10 text-white text-sm outline-none focus:border-sky-500/40">
+      </div>
+      <div class="flex flex-wrap items-center gap-2 mb-6 text-xs">
+        <button data-f="all" class="filter-btn px-3 py-1.5 rounded-full bg-sky-900/40 border border-sky-500/30 text-sky-200">Все</button>
+        <button data-f="fav" class="filter-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400">Избранное</button>
+        <button data-tag="Фэнтези" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400">Фэнтези</button>
+        <button data-tag="Драма" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400">Драма</button>
+        <button data-tag="Космос" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400">Космос</button>
       </div>
 
-      <div id="books-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5">
-        <!-- filled by JS -->
-      </div>
-
-      <p id="empty-fav" class="hidden text-center text-slate-500 text-sm py-12">Пока нет избранных книг. Нажми ♡ на карточке.</p>
+      <div id="books-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5"></div>
+      <p id="empty" class="hidden text-center text-slate-500 text-sm py-12">Ничего не найдено</p>
     </div>
   </section>
 
-  <!-- Telegram -->
   <section id="telegram" class="px-4 pb-20 border-t border-sky-500/10 pt-14">
     <div class="max-w-md mx-auto text-center">
       <h2 class="font-cinzel text-lg text-white mb-2">Telegram</h2>
-      <p class="text-slate-400 text-sm mb-6 leading-relaxed">Новости, главы и атмосфера «Сияющего Духа» — в канале.</p>
+      <p class="text-slate-400 text-sm mb-6">@EFYRIUMRSES — новости и главы</p>
       <a href="https://t.me/EFYRIUMRSES" target="_blank" rel="noopener"
-         class="inline-flex items-center gap-3 px-6 py-3.5 rounded-2xl bg-[#1c2a3a] border border-sky-500/25 hover:border-sky-400/40 transition">
-        <span class="w-10 h-10 rounded-xl bg-sky-500/20 flex items-center justify-center text-sky-300 text-lg">✈</span>
+         class="inline-flex items-center gap-3 px-6 py-3.5 rounded-2xl bg-[#1c2a3a] border border-sky-500/25">
+        <span class="text-sky-300 text-lg">✈</span>
         <div class="text-left">
           <div class="text-sky-100 text-sm font-medium">@EFYRIUMRSES</div>
-          <div class="text-[11px] text-slate-500">Открыть в Telegram</div>
+          <div class="text-[11px] text-slate-500">Открыть канал</div>
         </div>
       </a>
-      <p class="text-[11px] text-slate-600 mt-4">Сканируй QR с телефона, если уже в приложении</p>
     </div>
   </section>
 
-  <footer class="py-8 border-t border-white/5 text-center text-slate-600 text-xs safe-bottom">
-    Efyrium · Живые книги · Студия авторов
-  </footer>
+  <footer class="py-8 border-t border-white/5 text-center text-slate-600 text-xs">Efyrium · Живые книги</footer>
 
   <script src="js/store.js"></script>
   <script>
+    var mode = 'all';
+    var tagFilter = '';
+
+    function esc(s) {
+      return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
+    }
+
     function coverHtml(book) {
-      const style = book.coverStyle === 'warrior' ? 'warrior' : '';
-      const letter = (book.title || 'E')[0].toUpperCase();
-      return `
-        <div class="book-cover ${style} absolute inset-0 flex flex-col items-center justify-center p-4 text-center">
-          <div class="w-12 h-12 mb-3 rounded-full bg-sky-400/20 border border-sky-300/25 flex items-center justify-center">
-            <span class="font-cinzel text-xl text-sky-100">${letter}</span>
-          </div>
-          <div class="font-display text-[13px] sm:text-sm text-sky-50 leading-tight line-clamp-3">${escapeHtml(book.title)}</div>
-          <div class="text-[9px] text-sky-400/60 tracking-widest uppercase mt-2">${escapeHtml(book.authorName || '')}</div>
-        </div>`;
-    }
-
-    function escapeHtml(s) {
-      return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
-    }
-
-    function renderBooks(mode) {
-      const grid = document.getElementById('books-grid');
-      const empty = document.getElementById('empty-fav');
-      let books = EfyStore.getPublicBooks();
-      if (mode === 'fav') {
-        books = books.filter(b => EfyStore.isFavorite(b.id));
+      var bw = book.borderWidth != null ? book.borderWidth : 1;
+      var bc = book.borderColor || 'rgba(255,255,255,0.1)';
+      if (book.cover) {
+        return '<img src="' + book.cover + '" alt="" class="absolute inset-0 w-full h-full object-cover" style="border:none">';
       }
-      empty.classList.toggle('hidden', !(mode === 'fav' && books.length === 0));
-      grid.innerHTML = books.map(book => {
-        const liked = EfyStore.isLiked(book.id);
-        const fav = EfyStore.isFavorite(book.id);
-        const chCount = (book.chapters && book.chapters.length) || 0;
-        const href = book.isOfficial ? 'reader.html' : `book.html?id=${encodeURIComponent(book.id)}`;
-        return `
-          <article class="group relative">
-            <a href="${href}" class="block aspect-[3/4] rounded-2xl overflow-hidden border border-white/10 relative shadow-xl transition transform group-active:scale-[0.98]">
-              ${coverHtml(book)}
-              <div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent"></div>
-              <div class="absolute bottom-2 left-2 right-2 flex items-center justify-between text-[10px] text-white/80">
-                <span>${chCount} гл.</span>
-                ${book.isOfficial ? '<span class="text-sky-300">Офиц.</span>' : ''}
-              </div>
-            </a>
-            <div class="mt-2 px-0.5">
-              <h3 class="text-[13px] text-white font-medium leading-snug line-clamp-2">${escapeHtml(book.title)}</h3>
-              <div class="flex items-center gap-3 mt-1.5">
-                <button type="button" data-like="${book.id}" class="text-xs ${liked ? 'text-rose-400' : 'text-slate-500'} active:scale-90 transition">
-                  ${liked ? '♥' : '♡'} <span class="like-n">${EfyStore.getLikeCount(book.id) || ''}</span>
-                </button>
-                <button type="button" data-fav="${book.id}" class="text-xs ${fav ? 'text-amber-300' : 'text-slate-500'} active:scale-90 transition">
-                  ${fav ? '★' : '☆'}
-                </button>
-              </div>
-            </div>
-          </article>`;
+      var style = book.coverStyle === 'warrior' ? 'warrior' : '';
+      var letter = (book.title || 'E')[0].toUpperCase();
+      return '<div class="book-cover ' + style + ' absolute inset-0 flex flex-col items-center justify-center p-4 text-center">' +
+        '<div class="w-12 h-12 mb-3 rounded-full bg-sky-400/20 border border-sky-300/25 flex items-center justify-center">' +
+        '<span class="font-cinzel text-xl text-sky-100">' + esc(letter) + '</span></div>' +
+        '<div class="font-display text-[13px] text-sky-50 leading-tight line-clamp-3">' + esc(book.title) + '</div>' +
+        '<div class="text-[9px] text-sky-400/60 tracking-widest uppercase mt-2">' + esc(book.authorName || '') + '</div></div>';
+    }
+
+    function renderBooks() {
+      var q = document.getElementById('search').value;
+      var books = EfyStore.searchBooks(q, tagFilter ? { tag: tagFilter } : {});
+      if (mode === 'fav') books = books.filter(function (b) { return EfyStore.isFavorite(b.id); });
+      var grid = document.getElementById('books-grid');
+      var empty = document.getElementById('empty');
+      empty.classList.toggle('hidden', books.length > 0);
+      grid.innerHTML = books.map(function (book) {
+        var liked = EfyStore.isLiked(book.id);
+        var fav = EfyStore.isFavorite(book.id);
+        var chCount = (book.chapters && book.chapters.length) || 0;
+        var href = book.isOfficial ? 'reader.html' : 'book.html?id=' + encodeURIComponent(book.id);
+        var bw = book.borderWidth != null ? book.borderWidth : 1;
+        var bc = book.borderColor || 'rgba(255,255,255,0.12)';
+        return '<article class="group relative">' +
+          '<a href="' + href + '" class="block aspect-[3/4] rounded-2xl overflow-hidden relative shadow-xl" style="border:' + bw + 'px solid ' + bc + '">' +
+          coverHtml(book) +
+          '<div class="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent"></div>' +
+          '<div class="absolute bottom-2 left-2 right-2 flex justify-between text-[10px] text-white/80">' +
+          '<span>' + chCount + ' гл.</span>' + (book.isOfficial ? '<span class="text-sky-300">Офиц.</span>' : '') +
+          '</div></a>' +
+          '<div class="mt-2"><h3 class="text-[13px] text-white font-medium line-clamp-2">' + esc(book.title) + '</h3>' +
+          '<div class="text-[10px] text-slate-500 mt-0.5">' + esc(book.authorName || '') + '</div>' +
+          '<div class="flex gap-3 mt-1.5">' +
+          '<button type="button" data-like="' + book.id + '" class="text-xs ' + (liked ? 'text-rose-400' : 'text-slate-500') + '">' + (liked ? '♥' : '♡') + '</button>' +
+          '<button type="button" data-fav="' + book.id + '" class="text-xs ' + (fav ? 'text-amber-300' : 'text-slate-500') + '">' + (fav ? '★' : '☆') + '</button>' +
+          '</div></div></article>';
       }).join('');
 
-      grid.querySelectorAll('[data-like]').forEach(btn => {
-        btn.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const id = btn.dataset.like;
-          const on = EfyStore.toggleLike(id);
-          btn.classList.toggle('text-rose-400', on);
-          btn.classList.toggle('text-slate-500', !on);
-          btn.innerHTML = (on ? '♥' : '♡') + ' <span class="like-n">' + (EfyStore.getLikeCount(id) || '') + '</span>';
+      grid.querySelectorAll('[data-like]').forEach(function (btn) {
+        btn.onclick = function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var on = EfyStore.toggleLike(btn.dataset.like);
+          btn.textContent = on ? '♥' : '♡';
+          btn.className = 'text-xs ' + (on ? 'text-rose-400' : 'text-slate-500');
         };
       });
-      grid.querySelectorAll('[data-fav]').forEach(btn => {
-        btn.onclick = (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const id = btn.dataset.fav;
-          const on = EfyStore.toggleFavorite(id);
-          btn.classList.toggle('text-amber-300', on);
-          btn.classList.toggle('text-slate-500', !on);
+      grid.querySelectorAll('[data-fav]').forEach(function (btn) {
+        btn.onclick = function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var on = EfyStore.toggleFavorite(btn.dataset.fav);
           btn.textContent = on ? '★' : '☆';
-          if (document.getElementById('filter-fav').classList.contains('bg-sky-900/40')) renderBooks('fav');
+          btn.className = 'text-xs ' + (on ? 'text-amber-300' : 'text-slate-500');
+          if (mode === 'fav') renderBooks();
         };
       });
     }
 
-    document.getElementById('filter-all').onclick = function () {
-      this.className = 'px-3 py-1.5 rounded-full bg-sky-900/40 border border-sky-500/30 text-sky-200';
-      document.getElementById('filter-fav').className = 'px-3 py-1.5 rounded-full border border-white/10 text-slate-400';
-      renderBooks('all');
-    };
-    document.getElementById('filter-fav').onclick = function () {
-      this.className = 'px-3 py-1.5 rounded-full bg-sky-900/40 border border-sky-500/30 text-sky-200';
-      document.getElementById('filter-all').className = 'px-3 py-1.5 rounded-full border border-white/10 text-slate-400';
-      renderBooks('fav');
-    };
+    document.getElementById('search').oninput = renderBooks;
+    document.querySelectorAll('.filter-btn').forEach(function (b) {
+      b.onclick = function () {
+        mode = b.dataset.f;
+        document.querySelectorAll('.filter-btn').forEach(function (x) {
+          x.className = 'filter-btn px-3 py-1.5 rounded-full border ' +
+            (x.dataset.f === mode ? 'bg-sky-900/40 border-sky-500/30 text-sky-200' : 'border-white/10 text-slate-400');
+        });
+        renderBooks();
+      };
+    });
+    document.querySelectorAll('.tag-btn').forEach(function (b) {
+      b.onclick = function () {
+        tagFilter = tagFilter === b.dataset.tag ? '' : b.dataset.tag;
+        document.querySelectorAll('.tag-btn').forEach(function (x) {
+          x.className = 'tag-btn px-3 py-1.5 rounded-full border ' +
+            (x.dataset.tag === tagFilter ? 'bg-sky-900/40 border-sky-500/30 text-sky-200' : 'border-white/10 text-slate-400');
+        });
+        renderBooks();
+      };
+    });
 
-    renderBooks('all');
+    if (EfyStore.isLoggedIn()) {
+      var p = EfyStore.getProfile();
+      document.getElementById('nav-auth').textContent = p.displayName.split(' ')[0];
+      document.getElementById('nav-auth').href = 'studio.html';
+    }
+    renderBooks();
   </script>
 </body>
 </html>
