@@ -12,6 +12,15 @@
     document.documentElement.appendChild(st);
   } catch (e) {}
 
+  try {
+    if (!document.querySelector('link[href*="fx-library"]')) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = 'fx-library.css?v=2';
+      document.head.appendChild(l);
+    }
+  } catch (e) {}
+
   function showContent() {
     var el = document.getElementById('efy-hide-until-ready');
     if (el) el.remove();
@@ -40,7 +49,6 @@
       });
   }
 
-  /** Ensure DOM has #total and shows currentIndex / totalPublished */
   function ensureCounterDom() {
     var cur = document.getElementById('cur');
     if (!cur) return;
@@ -77,7 +85,6 @@
     };
     load._efyWrapped = true;
 
-    // Fix prev/next to walk published chapter list, not n±1 only
     var prev = document.getElementById('prev');
     var next = document.getElementById('next');
     if (prev) {
@@ -219,7 +226,6 @@
         updateCounter(startCh);
       }
     } else {
-      // default official 2 chapters
       updateCounter(typeof cur !== 'undefined' ? cur : 1);
     }
 
