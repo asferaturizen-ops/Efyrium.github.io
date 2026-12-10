@@ -20,17 +20,11 @@
 
     if (brand.accent) {
       document.documentElement.style.setProperty('--efy-accent', brand.accent);
-      try {
-        var btns = document.querySelectorAll('.from-sky-500');
-        btns.forEach(function (b) {
-          b.style.background = 'linear-gradient(90deg,' + brand.accent + ',#1d4ed8)';
-        });
-      } catch (e2) {}
     }
   }
 
   function loadScript(src) {
-    if (document.querySelector('script[src="' + src + '"]')) return;
+    if (document.querySelector('script[src*="' + src.split('?')[0].split('/').pop() + '"]')) return;
     var s = document.createElement('script');
     s.src = src;
     s.defer = true;
@@ -38,7 +32,7 @@
   }
 
   function loadCss(href) {
-    if (document.querySelector('link[href*="' + href.split('?')[0] + '"]')) return;
+    if (document.querySelector('link[href*="' + href.split('?')[0].split('/').pop() + '"]')) return;
     var l = document.createElement('link');
     l.rel = 'stylesheet';
     l.href = href;
@@ -49,15 +43,15 @@
     applyBrand();
     var path = (location.pathname || '').toLowerCase();
     if (path.indexOf('studio') >= 0) {
-      loadCss('fx-library.css?v=2');
-      loadScript('js/studio-crop.js');
-      loadScript('js/studio-boost.js');
+      loadCss('fx-library.css?v=3');
+      loadScript('js/studio-crop.js?v=3');
+      loadScript('js/studio-boost.js?v=3');
     }
-    if (path.indexOf('reader') >= 0 || path.indexOf('read') >= 0) {
-      loadCss('fx-library.css?v=2');
+    if (path.indexOf('reader') >= 0) {
+      loadCss('fx-library.css?v=3');
     }
     if (path.indexOf('index') >= 0 || path.endsWith('/') || path === '' || path.indexOf('efyrium') >= 0) {
-      loadScript('js/search-people.js');
+      loadScript('js/search-people.js?v=2');
     }
   }
 
