@@ -41,7 +41,6 @@
     document.head.appendChild(l);
   }
 
-  /** Оставить ровно одну кнопку VIP */
   function dedupeVipLinks() {
     try {
       var links = Array.prototype.slice.call(
@@ -74,35 +73,46 @@
     var accent = document.getElementById('site-accent');
     var save = document.getElementById('save-site');
     var box = document.getElementById('admin-site');
-    if (!accent || !box || box.querySelector('#site-accent-reset')) return;
+    if (!accent || !box) return;
 
-    var row = document.createElement('div');
-    row.className = 'flex gap-2 mb-2';
-    row.innerHTML =
-      '<button type="button" id="site-accent-reset" class="flex-1 py-2 rounded-xl border border-white/15 text-xs text-slate-300">По умолчанию</button>';
-    if (save && save.parentNode) {
-      save.parentNode.insertBefore(row, save);
-    } else {
-      box.appendChild(row);
+    if (!box.querySelector('#site-accent-reset')) {
+      var row = document.createElement('div');
+      row.className = 'flex gap-2 mb-2';
+      row.innerHTML =
+        '<button type="button" id="site-accent-reset" class="flex-1 py-2 rounded-xl border border-white/15 text-xs text-slate-300">По умолчанию</button>';
+      if (save && save.parentNode) save.parentNode.insertBefore(row, save);
+      else box.appendChild(row);
+      document.getElementById('site-accent-reset').onclick = function () {
+        accent.value = '#38bdf8';
+        try {
+          var brand = JSON.parse(localStorage.getItem('efy_site_brand') || '{}') || {};
+          brand.accent = '#38bdf8';
+          localStorage.setItem('efy_site_brand', JSON.stringify(brand));
+        } catch (e) {}
+        if (typeof EfyVipTheme !== 'undefined' && EfyVipTheme.resetToDefault) EfyVipTheme.resetToDefault();
+        else document.documentElement.style.setProperty('--efy-accent', '#38bdf8');
+        alert('Сброшено к синему');
+      };
     }
 
-    document.getElementById('site-accent-reset').onclick = function () {
-      accent.value = '#38bdf8';
-      try {
-        var brand = JSON.parse(localStorage.getItem('efy_site_brand') || '{}') || {};
-        brand.accent = '#38bdf8';
-        localStorage.setItem('efy_site_brand', JSON.stringify(brand));
-      } catch (e) {}
-      if (typeof EfyVipTheme !== 'undefined' && EfyVipTheme.resetToDefault) {
-        EfyVipTheme.resetToDefault();
-      } else {
-        document.documentElement.style.setProperty('--efy-accent', '#38bdf8');
-      }
-      alert('Акцент и тема сброшены к синему по умолчанию');
-    };
+    if (!box.querySelector('#btn-publish-public')) {
+      var pub = document.createElement('button');
+      pub.type = 'button';
+      pub.id = 'btn-publish-public';
+      pub.className = 'w-full mt-2 py-2.5 rounded-xl border border-emerald-400/35 bg-emerald-900/25 text-emerald-100 text-xs';
+      pub.textContent = 'Опубликовать логотип и книги для всех';
+      box.appendChild(pub);
+      pub.onclick = function () {
+        if (typeof EfyPublic === 'undefined' || !EfyPublic.downloadSnapshot) {
+          alert('Модуль публикации ещё грузится — подожди секунду и нажми снова');
+          return;
+        }
+        EfyPublic.downloadSnapshot();
+        alert('Скачан public.json. Пришли файл мне в чат — загружу на сайт, и обложки с логотипом увидят все (включая инкогнито).');
+      };
+    }
   }
 
-  /** Убрать «Живые книги» под логотипом, выровнять EFYRIUM */
   function cleanLogoSubtitle() {
     try {
       var mark = document.getElementById('site-logo-mark') || document.querySelector('[data-site-logo]');
@@ -112,22 +122,17 @@
       Array.prototype.slice.call(wrap.querySelectorAll('div, span, p')).forEach(function (el) {
         if (el === mark || mark.contains(el)) return;
         var t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-        if (t === 'живые книги' || t.indexOf('живые книги') !== -1 && t.length < 20) {
+        if (t === 'живые книги' || (t.indexOf('живые книги') !== -1 && t.length < 20)) {
           el.parentNode && el.parentNode.removeChild(el);
         }
       });
-      var link = wrap.tagName === 'A' ? wrap : wrap.closest && wrap.closest('a');
-      if (link) {
-        link.style.display = 'flex';
-        link.style.alignItems = 'center';
-        link.style.gap = '0.65rem';
-      }
     } catch (e) {}
   }
 
   function boot() {
     applyBrand();
     cleanLogoSubtitle();
+    loadScript('js/public-data.js?v=1');
     loadScript('js/vip-theme.js?v=3');
     loadScript('js/efy-fix.js?v=2');
     var path = (location.pathname || '').toLowerCase();
@@ -135,7 +140,6 @@
       loadCss('fx-library.css?v=3');
       loadScript('js/studio-crop.js?v=3');
       loadScript('js/studio-boost.js?v=3');
-      // Не добавляем вторую VIP — только чистим дубли после загрузки исторической студии
       setTimeout(dedupeVipLinks, 400);
       setTimeout(dedupeVipLinks, 1200);
       setTimeout(dedupeVipLinks, 2500);
@@ -145,13 +149,10 @@
       setTimeout(injectVipLink, 400);
       setTimeout(dedupeVipLinks, 1000);
     }
-    if (path.indexOf('reader') >= 0) {
-      loadCss('fx-library.css?v=3');
-    }
+    if (path.indexOf('reader') >= 0) loadCss('fx-library.css?v=3');
     if (path.indexOf('index') >= 0 || path.endsWith('/') || path === '' || path.indexOf('efyrium') >= 0) {
       loadScript('js/search-people.js?v=2');
       setTimeout(cleanLogoSubtitle, 200);
-      setTimeout(cleanLogoSubtitle, 800);
     }
   }
 
