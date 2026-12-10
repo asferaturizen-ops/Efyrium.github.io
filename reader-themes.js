@@ -146,7 +146,6 @@ function applyAtmosphere(t){
   window.atm=atm;window.atmCol=atmCol;window.atmInt=atmInt;
   if(window.initAtm) window.initAtm();
 
-  // Apply global atmosphere strength if present
   if(typeof window.atmStrength === 'number' && window.atmStrength !== 1){
     applyAtmStrength(window.atmStrength);
   }
@@ -193,7 +192,6 @@ function randomReadyTheme(){
 
 function applyAtmStrength(mult){
   window.atmStrength = mult;
-  // Scale all active atm intensities
   Object.keys(atm).forEach(id=>{
     if(!atm[id]) return;
     const base = (ATM_THEMES.find(t=>t.id===localStorage.getItem('efy_atm_theme'))?.ival?.[id]) || 40;
@@ -204,8 +202,6 @@ function applyAtmStrength(mult){
   });
   window.atmInt = atmInt;
   if(window.initAtm) window.initAtm();
-
-  // Also scale basic particles a bit
   const baseInt = 12;
   intensity = Math.round(baseInt * mult);
   const ii = document.getElementById('intensity');
@@ -217,35 +213,27 @@ function buildThemesUI(){
   const box=document.getElementById('themes-list');
   if(!box) return;
   box.innerHTML='';
-
-  // Random buttons row
   const randRow = document.createElement('div');
   randRow.className = 'flex gap-1.5 mb-2';
-  
   const randAbs = document.createElement('button');
   randAbs.className = 'flex-1 py-2 rounded-xl border border-amber-400/40 bg-amber-900/20 text-amber-200 text-[11px] font-medium';
   randAbs.textContent = '🎲 Абсолютный рандом';
   randAbs.onclick = absoluteRandomTheme;
   randRow.appendChild(randAbs);
-
   const randReady = document.createElement('button');
   randReady.className = 'flex-1 py-2 rounded-xl border border-sky-400/40 bg-sky-900/20 text-sky-200 text-[11px] font-medium';
   randReady.textContent = '🎲 Случайная тема';
   randReady.onclick = randomReadyTheme;
   randRow.appendChild(randReady);
   box.appendChild(randRow);
-
-  // Categories
   const cats = ['nature','weather','elements','fantasy','other'];
   cats.forEach(cat => {
     const themes = ATM_THEMES.filter(t => t.cat === cat);
     if(!themes.length) return;
-
     const catHead = document.createElement('div');
     catHead.className = 'text-[10px] text-slate-500 uppercase tracking-wider mt-2.5 mb-1 px-0.5';
     catHead.textContent = CAT_LABELS[cat] || cat;
     box.appendChild(catHead);
-
     const grid = document.createElement('div');
     grid.className = 'grid grid-cols-2 gap-1.5';
     themes.forEach(t => {
@@ -268,3 +256,24 @@ function restoreSavedTheme(){
     if(t) applyAtmosphere(t);
   }catch(e){}
 }
+
+/* Boot: hide center line + load user books from EfyStore when ?id= is set */
+(function efyBoot(){
+  try {
+    var st = document.createElement('style');
+    st.textContent = '.spotlight::after{display:none!important;content:none!important;opacity:0!important;height:0!important}';
+    document.head.appendChild(st);
+  } catch (e) {}
+  function loadScript(src, cb) {
+    var s = document.createElement('script');
+    s.src = src;
+    s.onload = cb || function () {};
+    s.onerror = function () { console.warn('efy boot failed', src); if (cb) cb(); };
+    document.head.appendChild(s);
+  }
+  function afterStore() {
+    loadScript('js/reader-books.js');
+  }
+  if (typeof EfyStore === 'undefined') loadScript('js/store.js', afterStore);
+  else afterStore();
+})();
