@@ -41,6 +41,14 @@
     document.head.appendChild(l);
   }
 
+  function ensureThemeBoot() {
+    if (window.__EFY_THEME_BOOTED) return;
+    if (document.querySelector('script[src*="theme-boot"]')) return;
+    var s = document.createElement('script');
+    s.src = 'js/theme-boot.js?v=3';
+    document.head.insertBefore(s, document.head.firstChild);
+  }
+
   function injectVipLink() {
     try {
       if (typeof EfyStore === 'undefined' || !EfyStore.isAdmin || !EfyStore.isAdmin()) return;
@@ -56,7 +64,6 @@
     } catch (e) {}
   }
 
-  /** Studio: кнопка «По умолчанию» рядом с акцентом */
   function enhanceStudioAccent() {
     var accent = document.getElementById('site-accent');
     var save = document.getElementById('save-site');
@@ -90,8 +97,10 @@
   }
 
   function boot() {
+    ensureThemeBoot();
     applyBrand();
-    loadScript('js/vip-theme.js?v=2');
+    loadScript('js/vip-theme.js?v=3');
+    loadScript('js/efy-fix.js?v=1');
     var path = (location.pathname || '').toLowerCase();
     if (path.indexOf('studio') >= 0) {
       loadCss('fx-library.css?v=3');
