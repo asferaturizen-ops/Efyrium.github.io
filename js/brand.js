@@ -41,25 +41,19 @@
     document.head.appendChild(l);
   }
 
-  function ensureThemeBoot() {
-    if (window.__EFY_THEME_BOOTED) return;
-    if (document.querySelector('script[src*="theme-boot"]')) return;
-    var s = document.createElement('script');
-    s.src = 'js/theme-boot.js?v=3';
-    document.head.insertBefore(s, document.head.firstChild);
-  }
-
   function injectVipLink() {
     try {
       if (typeof EfyStore === 'undefined' || !EfyStore.isAdmin || !EfyStore.isAdmin()) return;
+      // уже есть кнопка VIP на странице — не дублируем
       if (document.getElementById('efy-vip-link')) return;
+      if (document.querySelector('a[href="vip.html"], a[href*="vip.html"]')) return;
       var a = document.createElement('a');
       a.id = 'efy-vip-link';
       a.href = 'vip.html';
       a.textContent = 'VIP';
       a.className = 'text-[11px] px-2 py-1 rounded-lg border border-amber-400/40 text-amber-200';
       a.style.marginLeft = '8px';
-      var nav = document.querySelector('nav .max-w-3xl, nav > div, header .max-w-3xl');
+      var nav = document.querySelector('#nav-actions, nav .max-w-3xl, nav > div, header .max-w-3xl');
       if (nav) nav.appendChild(a);
     } catch (e) {}
   }
@@ -97,7 +91,6 @@
   }
 
   function boot() {
-    ensureThemeBoot();
     applyBrand();
     loadScript('js/vip-theme.js?v=3');
     loadScript('js/efy-fix.js?v=1');
@@ -106,8 +99,7 @@
       loadCss('fx-library.css?v=3');
       loadScript('js/studio-crop.js?v=3');
       loadScript('js/studio-boost.js?v=3');
-      setTimeout(injectVipLink, 300);
-      setTimeout(injectVipLink, 1200);
+      setTimeout(injectVipLink, 400);
       setTimeout(enhanceStudioAccent, 400);
       setTimeout(enhanceStudioAccent, 1200);
     }
