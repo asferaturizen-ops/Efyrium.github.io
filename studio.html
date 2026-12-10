@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Студия — Efyrium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: Inter, system-ui, sans-serif; background: #030712; color: #e2e8f0; }
+    .font-cinzel { font-family: Cinzel, serif; }
+    .editor {
+      font-family: Lora, Georgia, serif;
+      font-size: 17px;
+      line-height: 1.75;
+      min-height: 280px;
+      outline: none;
+    }
+    .editor:empty:before {
+      content: attr(data-placeholder);
+      color: #64748b;
+    }
+    .chip { min-height: 44px; }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+  <nav class="sticky top-0 z-40 bg-[#030712]/90 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="index.html" class="text-slate-400 text-sm">← Библиотека</a>
+      <span class="font-cinzel text-sm text-white">Студия</span>
+      <button id="btn-profile" class="text-xs text-sky-300/90 px-2 py-1 rounded-lg hover:bg-white/5">Профиль</button>
+    </div>
+  </nav>
+
+  <main class="max-w-3xl mx-auto px-4 pt-6">
+    <!-- Profile strip -->
+    <div id="profile-bar" class="mb-6 p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-3">
+      <div>
+        <div class="text-[11px] text-slate-500 uppercase tracking-wider">Автор</div>
+        <div id="profile-name" class="text-white font-medium">Автор</div>
+      </div>
+      <button id="btn-rename" class="text-xs px-3 py-2 rounded-xl border border-white/10 text-slate-300">Сменить имя</button>
+    </div>
+
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="font-cinzel text-lg text-white">Мои книги</h1>
+      <button id="btn-new-book" class="chip px-4 rounded-full bg-sky-600/40 border border-sky-400/40 text-sky-100 text-sm font-medium">+ Новая книга</button>
+    </div>
+
+    <div id="my-books" class="space-y-3 mb-10"></div>
+
+    <!-- Create / Edit panel -->
+    <div id="editor-panel" class="hidden">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="editor-title" class="font-cinzel text-base text-white">Новая книга</h2>
+        <button id="btn-close-editor" class="text-slate-400 text-sm">Закрыть</button>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <div>
+          <label class="text-[11px] text-slate-500 block mb-1">Название</label>
+          <input id="f-title" type="text" maxlength="120" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-sm outline-none focus:border-sky-500/50" placeholder="Название книги">
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-500 block mb-1">Описание</label>
+          <textarea id="f-synopsis" rows="3" maxlength="800" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-sm outline-none focus:border-sky-500/50 resize-none" placeholder="Кратко о мире и истории"></textarea>
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-500 block mb-1">Теги (через запятую)</label>
+          <input id="f-tags" type="text" class="w-full px-4 py-3 rounded-xl bg-white/5 border border-white/10 text-white text-sm outline-none focus:border-sky-500/50" placeholder="Фэнтези, Космос">
+        </div>
+        <div>
+          <label class="text-[11px] text-slate-500 block mb-1">Статус</label>
+          <div class="flex gap-2">
+            <button type="button" data-status="draft" class="status-btn flex-1 py-2.5 rounded-xl border border-white/10 text-xs text-slate-300">Черновик</button>
+            <button type="button" data-status="public" class="status-btn flex-1 py-2.5 rounded-xl border border-white/10 text-xs text-slate-300">Публичная</button>
+            <button type="button" data-status="anonymous" class="status-btn flex-1 py-2.5 rounded-xl border border-white/10 text-xs text-slate-300">Анонимно</button>
+          </div>
+          <p class="text-[10px] text-slate-600 mt-1.5">Только ты можешь редактировать. Публичная видна всем. Анонимно — без твоего имени.</p>
+        </div>
+      </div>
+
+      <div class="flex gap-2 mb-8">
+        <button id="btn-save-book" class="flex-1 py-3 rounded-xl bg-sky-600/50 border border-sky-400/40 text-sky-50 text-sm font-medium">Сохранить книгу</button>
+        <button id="btn-delete-book" class="px-4 py-3 rounded-xl border border-rose-500/30 text-rose-300/90 text-sm hidden">Удалить</button>
+      </div>
+
+      <!-- Chapters -->
+      <div id="chapters-block" class="hidden">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm text-white font-medium">Главы</h3>
+          <button id="btn-add-chapter" class="text-xs px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sky-200">+ Глава</button>
+        </div>
+        <div id="chapters-list" class="space-y-2 mb-6"></div>
+
+        <div id="chapter-editor" class="hidden rounded-2xl border border-white/10 bg-white/[0.02] p-4">
+          <input id="ch-title" type="text" class="w-full mb-3 px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-white text-sm outline-none" placeholder="Название главы">
+          <div class="flex flex-wrap gap-1.5 mb-3 text-[11px]">
+            <button type="button" class="fmt-btn px-2.5 py-1.5 rounded-lg border border-white/10 text-slate-300" data-cmd="bold"><b>Ж</b></button>
+            <button type="button" class="fmt-btn px-2.5 py-1.5 rounded-lg border border-white/10 text-slate-300" data-cmd="italic"><i>К</i></button>
+            <button type="button" class="fmt-btn px-2.5 py-1.5 rounded-lg border border-white/10 text-slate-300" data-color="#f87171">Красн</button>
+            <button type="button" class="fmt-btn px-2.5 py-1.5 rounded-lg border border-white/10 text-slate-300" data-color="#22d3ee">Циан</button>
+            <button type="button" class="fmt-btn px-2.5 py-1.5 rounded-lg border border-white/10 text-slate-300" data-color="#fbbf24">Золот</button>
+            <button type="button" class="fmt-btn px-2.5 py-1.5 rounded-lg border border-white/10 text-slate-300" data-color="#c084fc">Фиолет</button>
+            <button type="button" class="fmt-btn px-2.5 py-1.5 rounded-lg border border-white/10 text-slate-300" data-fx="glow">Свечение</button>
+            <button type="button" class="fmt-btn px-2.5 py-1.5 rounded-lg border border-white/10 text-slate-300" data-fx="moon">Луна</button>
+          </div>
+          <div id="ch-body" class="editor px-3 py-3 rounded-xl bg-black/30 border border-white/5 text-slate-200" contenteditable="true" data-placeholder="Пиши главу здесь… Выдели слово и нажми цвет или эффект."></div>
+          <div class="flex gap-2 mt-4">
+            <button id="btn-save-chapter" class="flex-1 py-2.5 rounded-xl bg-sky-600/40 border border-sky-400/35 text-sky-100 text-sm">Сохранить главу</button>
+            <button id="btn-cancel-chapter" class="px-4 py-2.5 rounded-xl border border-white/10 text-slate-400 text-sm">Отмена</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="text-[11px] text-slate-600 leading-relaxed mt-8">
+      Сейчас книги хранятся в твоём браузере (только на этом устройстве). Позже подключим аккаунт (Google / Telegram) и облако — чтобы книги были доступны везде и только ты мог их править.
+    </p>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script>
+    let currentBookId = null;
+    let currentChapterId = null;
+    let currentStatus = 'draft';
+
+    function refreshProfile() {
+      const p = EfyStore.getProfile();
+      document.getElementById('profile-name').textContent = p.displayName;
+    }
+
+    function statusClass(active) {
+      return active
+        ? 'status-btn flex-1 py-2.5 rounded-xl border border-sky-400/50 bg-sky-900/40 text-xs text-sky-100'
+        : 'status-btn flex-1 py-2.5 rounded-xl border border-white/10 text-xs text-slate-300';
+    }
+
+    function setStatusUI(s) {
+      currentStatus = s;
+      document.querySelectorAll('.status-btn').forEach(b => {
+        b.className = statusClass(b.dataset.status === s);
+      });
+    }
+
+    document.querySelectorAll('.status-btn').forEach(b => {
+      b.onclick = () => setStatusUI(b.dataset.status);
+    });
+
+    function renderMyBooks() {
+      const list = EfyStore.getMyBooks();
+      const el = document.getElementById('my-books');
+      if (!list.length) {
+        el.innerHTML = '<p class="text-sm text-slate-500 py-6 text-center">Пока нет своих книг. Нажми «Новая книга».</p>';
+        return;
+      }
+      el.innerHTML = list.map(b => `
+        <button type="button" data-open="${b.id}" class="w-full text-left px-4 py-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-sky-500/30 transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-white text-sm font-medium">${escapeHtml(b.title)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${b.chapters.length} гл. · ${statusLabel(b.status)}</div>
+            </div>
+            <span class="text-sky-400/80 text-xs">Править</span>
+          </div>
+        </button>`).join('');
+      el.querySelectorAll('[data-open]').forEach(btn => {
+        btn.onclick = () => openBook(btn.dataset.open);
+      });
+    }
+
+    function statusLabel(s) {
+      return s === 'public' ? 'публичная' : s === 'anonymous' ? 'анонимно' : 'черновик';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
+    }
+
+    function openNewBook() {
+      currentBookId = null;
+      currentChapterId = null;
+      document.getElementById('editor-panel').classList.remove('hidden');
+      document.getElementById('editor-title').textContent = 'Новая книга';
+      document.getElementById('f-title').value = '';
+      document.getElementById('f-synopsis').value = '';
+      document.getElementById('f-tags').value = '';
+      setStatusUI('draft');
+      document.getElementById('btn-delete-book').classList.add('hidden');
+      document.getElementById('chapters-block').classList.add('hidden');
+      document.getElementById('chapter-editor').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openBook(id) {
+      const b = EfyStore.getBook(id);
+      if (!b || b.isOfficial) return;
+      currentBookId = id;
+      currentChapterId = null;
+      document.getElementById('editor-panel').classList.remove('hidden');
+      document.getElementById('editor-title').textContent = 'Редактирование';
+      document.getElementById('f-title').value = b.title || '';
+      document.getElementById('f-synopsis').value = b.synopsis || '';
+      document.getElementById('f-tags').value = (b.tags || []).join(', ');
+      setStatusUI(b.status || 'draft');
+      document.getElementById('btn-delete-book').classList.remove('hidden');
+      document.getElementById('chapters-block').classList.remove('hidden');
+      document.getElementById('chapter-editor').classList.add('hidden');
+      renderChapters(b);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderChapters(book) {
+      const el = document.getElementById('chapters-list');
+      if (!book.chapters.length) {
+        el.innerHTML = '<p class="text-xs text-slate-500">Глав пока нет.</p>';
+        return;
+      }
+      el.innerHTML = book.chapters.map(ch => `
+        <div class="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/[0.03] border border-white/8">
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] text-slate-500">Глава ${ch.num}</div>
+            <div class="text-sm text-white truncate">${escapeHtml(ch.title)}</div>
+          </div>
+          <button type="button" data-edit-ch="${ch.id}" class="text-xs text-sky-300 px-2 py-1">Изменить</button>
+        </div>`).join('');
+      el.querySelectorAll('[data-edit-ch]').forEach(btn => {
+        btn.onclick = () => openChapter(btn.dataset.editCh);
+      });
+    }
+
+    function openChapter(chId) {
+      const book = EfyStore.getBook(currentBookId);
+      if (!book) return;
+      const ch = book.chapters.find(c => c.id === chId);
+      if (!ch) return;
+      currentChapterId = chId;
+      document.getElementById('chapter-editor').classList.remove('hidden');
+      document.getElementById('ch-title').value = ch.title || '';
+      document.getElementById('ch-body').innerHTML = ch.html || '<p></p>';
+    }
+
+    function openNewChapter() {
+      if (!currentBookId) return;
+      currentChapterId = null;
+      document.getElementById('chapter-editor').classList.remove('hidden');
+      document.getElementById('ch-title').value = '';
+      document.getElementById('ch-body').innerHTML = '<p></p>';
+    }
+
+    // Formatting for writer effects
+    document.querySelectorAll('.fmt-btn').forEach(btn => {
+      btn.onclick = () => {
+        const body = document.getElementById('ch-body');
+        body.focus();
+        if (btn.dataset.cmd) {
+          document.execCommand(btn.dataset.cmd, false, null);
+        } else if (btn.dataset.color) {
+          document.execCommand('foreColor', false, btn.dataset.color);
+        } else if (btn.dataset.fx) {
+          const sel = window.getSelection();
+          if (!sel.rangeCount || sel.isCollapsed) return;
+          const range = sel.getRangeAt(0);
+          const span = document.createElement('span');
+          span.className = 'fx-' + btn.dataset.fx;
+          if (btn.dataset.fx === 'glow') span.style.cssText = 'color:#7dd3fc;text-shadow:0 0 12px #38bdf8';
+          if (btn.dataset.fx === 'moon') span.style.cssText = 'color:#f8fafc;text-shadow:0 0 14px #e0f2fe,0 0 24px #7dd3fc';
+          try {
+            range.surroundContents(span);
+          } catch (e) {
+            span.appendChild(range.extractContents());
+            range.insertNode(span);
+          }
+          sel.removeAllRanges();
+        }
+      };
+    });
+
+    document.getElementById('btn-new-book').onclick = openNewBook;
+    document.getElementById('btn-close-editor').onclick = () => {
+      document.getElementById('editor-panel').classList.add('hidden');
+      currentBookId = null;
+    };
+    document.getElementById('btn-save-book').onclick = () => {
+      const title = document.getElementById('f-title').value;
+      const synopsis = document.getElementById('f-synopsis').value;
+      const tags = document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+      if (!title.trim()) { alert('Введи название'); return; }
+      if (currentBookId) {
+        EfyStore.updateBook(currentBookId, { title, synopsis, tags, status: currentStatus });
+      } else {
+        const b = EfyStore.createBook({ title, synopsis, tags, status: currentStatus });
+        currentBookId = b.id;
+        document.getElementById('btn-delete-book').classList.remove('hidden');
+        document.getElementById('chapters-block').classList.remove('hidden');
+        document.getElementById('editor-title').textContent = 'Редактирование';
+      }
+      renderMyBooks();
+      const b = EfyStore.getBook(currentBookId);
+      if (b) renderChapters(b);
+    };
+    document.getElementById('btn-delete-book').onclick = () => {
+      if (!currentBookId || !confirm('Удалить книгу безвозвратно?')) return;
+      EfyStore.deleteBook(currentBookId);
+      document.getElementById('editor-panel').classList.add('hidden');
+      currentBookId = null;
+      renderMyBooks();
+    };
+    document.getElementById('btn-add-chapter').onclick = openNewChapter;
+    document.getElementById('btn-save-chapter').onclick = () => {
+      if (!currentBookId) return;
+      const title = document.getElementById('ch-title').value || 'Без названия';
+      const html = document.getElementById('ch-body').innerHTML;
+      if (currentChapterId) {
+        EfyStore.updateChapter(currentBookId, currentChapterId, { title, html });
+      } else {
+        const ch = EfyStore.addChapter(currentBookId, { title, html });
+        currentChapterId = ch.id;
+      }
+      const b = EfyStore.getBook(currentBookId);
+      renderChapters(b);
+      document.getElementById('chapter-editor').classList.add('hidden');
+      renderMyBooks();
+    };
+    document.getElementById('btn-cancel-chapter').onclick = () => {
+      document.getElementById('chapter-editor').classList.add('hidden');
+      currentChapterId = null;
+    };
+    document.getElementById('btn-rename').onclick = () => {
+      const name = prompt('Имя автора (видно на публичных книгах)', EfyStore.getProfile().displayName);
+      if (name != null) {
+        EfyStore.setDisplayName(name);
+        refreshProfile();
+      }
+    };
+    document.getElementById('btn-profile').onclick = () => document.getElementById('btn-rename').click();
+
+    refreshProfile();
+    renderMyBooks();
+  </script>
+</body>
+</html>
