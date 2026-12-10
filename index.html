@@ -98,14 +98,12 @@
     var tagFilter = '';
 
     function esc(s) {
-      return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
+      return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"');
     }
 
     function coverHtml(book) {
-      var bw = book.borderWidth != null ? book.borderWidth : 1;
-      var bc = book.borderColor || 'rgba(255,255,255,0.1)';
       if (book.cover) {
-        return '<img src="' + book.cover + '" alt="" class="absolute inset-0 w-full h-full object-cover" style="border:none">';
+        return '<img src="' + book.cover + '" alt="" class="absolute inset-0 w-full h-full object-cover">';
       }
       var style = book.coverStyle === 'warrior' ? 'warrior' : '';
       var letter = (book.title || 'E')[0].toUpperCase();
@@ -126,8 +124,8 @@
       grid.innerHTML = books.map(function (book) {
         var liked = EfyStore.isLiked(book.id);
         var fav = EfyStore.isFavorite(book.id);
-        var chCount = (book.chapters && book.chapters.length) || 0;
-        var href = book.isOfficial ? 'reader.html' : 'book.html?id=' + encodeURIComponent(book.id);
+        var chCount = (book.chapters && book.chapters.filter(function(c){ return c.published !== false; }).length) || 0;
+        var href = 'book.html?id=' + encodeURIComponent(book.id);
         var bw = book.borderWidth != null ? book.borderWidth : 1;
         var bc = book.borderColor || 'rgba(255,255,255,0.12)';
         return '<article class="group relative">' +
