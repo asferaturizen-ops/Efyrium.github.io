@@ -1,13 +1,10 @@
 /**
- * reader-books.js — load ANY book from EfyStore (including official rses).
- * Merges built-in official chapter HTML when store chapter has html:null.
- * Respects chapter.published (default true).
+ * reader-books.js — load books from EfyStore + fix chapter counter (N / total)
  */
 (function () {
   var params = new URLSearchParams(location.search);
   var bookId = params.get('id') || 'rses';
 
-  // Hide until ready for all books (avoids flash)
   try {
     var st = document.createElement('style');
     st.id = 'efy-hide-until-ready';
@@ -31,10 +28,78 @@
     return r[n] || String(n);
   }
 
+  function chapterNums() {
+    if (typeof chapters === 'undefined') return [];
+    return Object.keys(chapters)
+      .map(Number)
+      .filter(function (n) {
+        return !isNaN(n);
+      })
+      .sort(function (a, b) {
+        return a - b;
+      });
+  }
+
+  /** Ensure DOM has #total and shows currentIndex / totalPublished */
+  function ensureCounterDom() {
+    var cur = document.getElementById('cur');
+    if (!cur) return;
+    var parent = cur.parentNode;
+    if (!parent) return;
+    if (!document.getElementById('total')) {
+      parent.innerHTML = '<span id="cur">1</span> / <span id="total">1</span>';
+    }
+  }
+
+  function updateCounter(activeNum) {
+    ensureCounterDom();
+    var nums = chapterNums();
+    var total = nums.length || 1;
+    var idx = nums.indexOf(+activeNum);
+    if (idx < 0) idx = 0;
+    var curEl = document.getElementById('cur');
+    var totEl = document.getElementById('total');
+    if (curEl) curEl.textContent = String(idx + 1);
+    if (totEl) totEl.textContent = String(total);
+
+    var prev = document.getElementById('prev');
+    var next = document.getElementById('next');
+    if (prev) prev.disabled = idx <= 0;
+    if (next) next.disabled = idx >= nums.length - 1 || nums.length === 0;
+  }
+
+  function wrapLoad() {
+    if (typeof load !== 'function' || load._efyWrapped) return;
+    var original = load;
+    window.load = function (n) {
+      original(n);
+      updateCounter(n);
+    };
+    load._efyWrapped = true;
+
+    // Fix prev/next to walk published chapter list, not n±1 only
+    var prev = document.getElementById('prev');
+    var next = document.getElementById('next');
+    if (prev) {
+      prev.onclick = function () {
+        var nums = chapterNums();
+        var i = nums.indexOf(typeof cur !== 'undefined' ? cur : 1);
+        if (i > 0) load(nums[i - 1]);
+      };
+    }
+    if (next) {
+      next.onclick = function () {
+        var nums = chapterNums();
+        var i = nums.indexOf(typeof cur !== 'undefined' ? cur : 1);
+        if (i >= 0 && i < nums.length - 1) load(nums[i + 1]);
+      };
+    }
+  }
+
   function rebuildChapterList() {
     var list = document.getElementById('ch-list');
     if (!list || typeof chapters === 'undefined') return;
-    var nums = Object.keys(chapters).map(Number).sort(function (a, b) { return a - b; });
+    var nums = chapterNums();
     list.innerHTML = nums
       .map(function (n) {
         var c = chapters[n];
@@ -56,22 +121,24 @@
         if (panel) panel.classList.remove('open');
       };
     });
+    updateCounter(typeof cur !== 'undefined' ? cur : nums[0] || 1);
   }
 
   function applyBook() {
     if (typeof EfyStore === 'undefined') return false;
     if (typeof chapters === 'undefined' || typeof load !== 'function') return false;
 
+    wrapLoad();
+    ensureCounterDom();
+
     var startCh = parseInt(params.get('ch') || '1', 10) || 1;
     var book = EfyStore.getBook(bookId);
 
-    // Snapshot built-in official chapters BEFORE we touch anything
     var builtin = {};
     Object.keys(chapters).forEach(function (k) {
       builtin[k] = chapters[k];
     });
 
-    // No store book and not official → empty
     if (!book) {
       if (bookId !== 'rses') {
         var content = document.getElementById('content');
@@ -80,6 +147,7 @@
             '<p style="text-align:center;color:#94a3b8;padding:2rem 1rem">Книга не найдена на этом устройстве.</p>';
         }
       }
+      updateCounter(1);
       showContent();
       return true;
     }
@@ -88,20 +156,17 @@
     if (titleEl) titleEl.textContent = book.title || 'Книга';
     document.title = (book.title || 'Книга') + ' — Efyrium';
 
-    // If official with only default null chapters and no extras — keep built-in as-is
     var storeCh = book.chapters || [];
     var hasCustom =
       storeCh.length > 0 &&
       storeCh.some(function (ch) {
-        return (ch.html && ch.html !== '<p></p>') || ch.num > 2 || (ch.published === false);
+        return (ch.html && ch.html !== '<p></p>') || ch.num > 2 || ch.published === false;
       });
 
-    // Always rebuild from store when there is a stored override for rses or any user book
     var list = (typeof localStorage !== 'undefined' && localStorage.getItem('efy_books_v2')) || '';
     var hasStoreOverride = bookId === 'rses' && list.indexOf('"id":"rses"') >= 0;
 
     if (bookId !== 'rses' || hasStoreOverride || hasCustom) {
-      // Filter published (default true)
       var visible = storeCh.filter(function (ch) {
         return ch.published !== false;
       });
@@ -112,7 +177,6 @@
           content2.innerHTML =
             '<p style="text-align:center;color:#94a3b8;padding:2rem 1rem">В этой книге пока нет опубликованных глав.</p>';
         }
-        // clear chapter list
         Object.keys(chapters).forEach(function (k) {
           delete chapters[k];
         });
@@ -129,7 +193,6 @@
         visible.forEach(function (ch, i) {
           var n = ch.num || i + 1;
           var html = ch.html;
-          // Official chapters 1–2 with null html → keep built-in story text
           if ((!html || html === '<p></p>' || html === null) && builtin[n] && builtin[n].html) {
             chapters[n] = {
               num: 'Глава ' + roman(n),
@@ -150,15 +213,14 @@
         rebuildChapterList();
 
         if (!chapters[startCh]) {
-          startCh =
-            Object.keys(chapters)
-              .map(Number)
-              .sort(function (a, b) {
-                return a - b;
-              })[0] || 1;
+          startCh = chapterNums()[0] || 1;
         }
         load(startCh);
+        updateCounter(startCh);
       }
+    } else {
+      // default official 2 chapters
+      updateCounter(typeof cur !== 'undefined' ? cur : 1);
     }
 
     showContent();
