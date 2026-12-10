@@ -8,12 +8,15 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-body{font-family:Inter,system-ui,sans-serif;background:#030712;color:#e2e8f0}
+body{font-family:Inter,system-ui,sans-serif;background:var(--efy-bg,#030712);color:var(--efy-text,#e2e8f0)}
 .font-cinzel{font-family:Cinzel,serif}
 </style>
+<script src="js/store.js"></script>
+<script src="js/efy-fix.js?v=1"></script>
+<script src="js/brand.js?v=6" defer></script>
 </head>
 <body class="min-h-screen pb-20">
-<nav class="sticky top-0 z-40 bg-[#030712]/90 backdrop-blur-xl border-b border-white/5">
+<nav class="sticky top-0 z-40 backdrop-blur-xl border-b border-white/5" style="background:color-mix(in srgb,var(--efy-bg,#030712) 90%,transparent)">
 <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
 <a href="index.html" class="text-slate-400 text-sm">← Библиотека</a>
 <span class="font-cinzel text-sm text-white">Профиль</span>
@@ -24,7 +27,6 @@ body{font-family:Inter,system-ui,sans-serif;background:#030712;color:#e2e8f0}
 <p class="text-slate-500 text-sm">Загрузка…</p>
 </main>
 
-<script src="js/store.js"></script>
 <script>
 const KEY='efy_profiles_v1';
 const KEY_FRIENDS='efy_friends_v1';
@@ -45,16 +47,25 @@ var all=load(KEY,{});
 var p=Object.assign(getProfileData(id),patch,{updatedAt:new Date().toISOString()});
 all[id]=p;save(KEY,all);return p}
 
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function openChCount(b){return ((b.chapters||[]).filter(function(c){return c.published!==false}).length)}
+function esc(s){return String(s||'').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>').replace(/"/g,'"')}
+function openChCount(b){
+if(typeof EfyStore!=='undefined'&&EfyStore.publishedChapterCount)return EfyStore.publishedChapterCount(b);
+var chs=b&&b.chapters;if(!chs)return 0;
+if(!Array.isArray(chs))chs=Object.keys(chs).map(function(k){return chs[k]});
+return chs.filter(function(c){
+if(!c||c.hidden===true)return false;
+if(c.published===false||c.published==='false'||c.published===0)return false;
+return true}).length}
 
+function bootProfile(){
 var me=EfyStore.getProfile();
 var params=new URLSearchParams(location.search);
 var viewId=params.get('id')||(me.loggedIn?me.id:null);
 
 if(!viewId){
 document.getElementById('main').innerHTML='<p class="text-slate-400 text-sm mb-4">Войди, чтобы открыть профиль.</p><a href="auth.html?next=profile.html" class="text-sky-300 text-sm">Войти</a>';
-}else{
+return;}
+
 var isSelf=me.loggedIn&&me.id===viewId;
 var data=getProfileData(viewId);
 var displayName=isSelf?me.displayName:(function(){
@@ -89,65 +100,77 @@ html+='<div class="flex flex-wrap gap-2 mb-6">'+
 if(isSelf){
 html+='<div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 mb-6 space-y-3">'+
 '<div class="text-sm text-white font-medium">Редактировать профиль</div>'+
-'<textarea id="bio" rows="3" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white" placeholder="О себе">'+esc(data.bio)+'</textarea>'+
-'<input id="mood" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white" placeholder="Статус / настроение" value="'+esc(data.mood)+'">'+
-'<label class="text-[11px] text-slate-500 block">Аватар</label>'+
-'<input type="file" id="av" accept="image/*" class="text-xs text-slate-400">'+
-'<div class="text-xs text-slate-400 pt-2">Конфиденциальность</div>'+
-'<label class="text-[11px] text-slate-500">Друзья видят</label>'+
-'<select id="pr-friends" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white">'+
+'<label class="block text-[11px] text-slate-500">О себе<textarea id="pr-bio" rows="3" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white">'+esc(data.bio||'')+'</textarea></label>'+
+'<label class="block text-[11px] text-slate-500">Настроение<input id="pr-mood" class="mt-1 w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white" value="'+esc(data.mood||'')+'"></label>'+
+'<div class="text-[11px] text-slate-500 pt-1">Кто видит</div>'+
+'<div class="grid grid-cols-3 gap-2 text-[11px]">'+
+'<label>Друзья<select id="pr-friends" class="w-full px-2 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white">'+
 '<option value="all"'+(data.privacy.friends==='all'?' selected':'')+'>Все</option>'+
 '<option value="friends"'+(data.privacy.friends==='friends'?' selected':'')+'>Друзья</option>'+
-'<option value="none"'+(data.privacy.friends==='none'?' selected':'')+'>Никто</option></select>'+
-'<label class="text-[11px] text-slate-500">Книги видят</label>'+
-'<select id="pr-books" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white">'+
-'<option value="all"'+(data.privacy.books==='all'?' selected':'')+'>Все</option>'+
-'<option value="friends"'+(data.privacy.books==='friends'?' selected':'')+'>Друзья</option>'+
-'<option value="none"'+(data.privacy.books==='none'?' selected':'')+'>Никто</option></select>'+
-'<label class="text-[11px] text-slate-500">Лайки видят</label>'+
-'<select id="pr-likes" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white">'+
+'<option value="none"'+(data.privacy.friends==='none'?' selected':'')+'>Никто</option></select></label>'+
+'<label>Лайки<select id="pr-likes" class="w-full px-2 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white">'+
 '<option value="all"'+(data.privacy.likes==='all'?' selected':'')+'>Все</option>'+
 '<option value="friends"'+(data.privacy.likes==='friends'?' selected':'')+'>Друзья</option>'+
-'<option value="none"'+(data.privacy.likes==='none'?' selected':'')+'>Никто</option></select>'+
-'<button id="save-pr" class="w-full py-2.5 rounded-xl bg-sky-600/40 border border-sky-400/35 text-sky-100 text-sm">Сохранить профиль</button></div>'}
+'<option value="none"'+(data.privacy.likes==='none'?' selected':'')+'>Никто</option></select></label>'+
+'<label>Книги<select id="pr-books" class="w-full px-2 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white">'+
+'<option value="all"'+(data.privacy.books==='all'?' selected':'')+'>Все</option>'+
+'<option value="friends"'+(data.privacy.books==='friends'?' selected':'')+'>Друзья</option>'+
+'<option value="none"'+(data.privacy.books==='none'?' selected':'')+'>Никто</option></select></label>'+
+'</div>'+
+'<button id="pr-save" class="w-full py-2.5 rounded-xl bg-sky-600/40 border border-sky-400/35 text-sky-100 text-sm">Сохранить</button></div>'}
 
 var books=EfyStore.getPublicBooks().filter(function(b){return b.authorId===viewId||(viewId==='admin_efy'&&b.isOfficial)||(isSelf&&b.isOfficial)});
 var canSeeBooks=data.privacy.books==='all'||isSelf||(data.privacy.books==='friends'&&isFriend);
-if(canSeeBooks){
-html+='<h2 class="text-sm text-white font-medium mb-2">Книги</h2><div class="space-y-2 mb-6">';
-if(!books.length)html+='<p class="text-xs text-slate-500">Пока нет публичных книг</p>';
-else books.forEach(function(b){
+html+='<h2 class="text-sm text-slate-300 mb-2">Книги</h2>';
+if(!canSeeBooks)html+='<p class="text-xs text-slate-500 mb-6">Скрыто настройками приватности</p>';
+else if(!books.length)html+='<p class="text-xs text-slate-500 mb-6">Пока нет публичных книг</p>';
+else{
+html+='<div class="space-y-2 mb-6">';
+books.forEach(function(b){
 html+='<a href="book.html?id='+encodeURIComponent(b.id)+'" class="block px-4 py-3 rounded-xl bg-white/[0.03] border border-white/10"><div class="text-sm text-white">'+esc(b.title)+'</div><div class="text-[10px] text-slate-500">'+openChCount(b)+' гл.</div></a>'
 });
 html+='</div>'}
 
 var canSeeFriends=data.privacy.friends==='all'||isSelf||(data.privacy.friends==='friends'&&isFriend);
-if(canSeeFriends){
-html+='<h2 class="text-sm text-white font-medium mb-2">Друзья ('+theirFriends.length+')</h2>';
-html+='<p class="text-xs text-slate-500 mb-6">'+(theirFriends.length?'Список на этом устройстве':'Пока пусто')+'</p>'}
+html+='<h2 class="text-sm text-slate-300 mb-2">Друзья ('+(canSeeFriends?theirFriends.length:'?')+')</h2>';
+if(!canSeeFriends)html+='<p class="text-xs text-slate-500">Скрыто</p>';
+else if(!theirFriends.length)html+='<p class="text-xs text-slate-500">Пока пусто</p>';
+else{
+html+='<div class="space-y-1">';
+theirFriends.forEach(function(fid){
+var nm=fid;
+try{var pb=EfyStore.getPublicBooks().find(function(x){return x.authorId===fid});if(pb)nm=pb.authorName}catch(e){}
+html+='<a class="block text-sm text-sky-300" href="profile.html?id='+encodeURIComponent(fid)+'">'+esc(nm)+'</a>'
+});
+html+='</div>'}
 
 document.getElementById('main').innerHTML=html;
 
 if(isSelf){
-document.getElementById('save-pr').onclick=function(){
-var patch={bio:document.getElementById('bio').value.slice(0,500),mood:document.getElementById('mood').value.slice(0,80),
-privacy:{friends:document.getElementById('pr-friends').value,likes:document.getElementById('pr-likes').value,books:document.getElementById('pr-books').value}};
-var file=document.getElementById('av').files[0];
-function done(){setProfileData(viewId,patch);location.reload()}
-if(file){var r=new FileReader();r.onload=function(){patch.avatar=r.result;done()};r.readAsDataURL(file)}else done()
-}}
+document.getElementById('pr-save').onclick=function(){
+setProfileData(viewId,{bio:document.getElementById('pr-bio').value,mood:document.getElementById('pr-mood').value,
+privacy:{friends:document.getElementById('pr-friends').value,likes:document.getElementById('pr-likes').value,books:document.getElementById('pr-books').value}});
+alert('Сохранено');location.reload()}}
+
 if(!isSelf&&me.loggedIn){
-document.getElementById('btn-friend').onclick=function(){
-var f=load(KEY_FRIENDS,{});if(!f[me.id])f[me.id]=[];
-var i=f[me.id].indexOf(viewId);if(i>=0)f[me.id].splice(i,1);else f[me.id].push(viewId);
-save(KEY_FRIENDS,f);location.reload()
-};
-document.getElementById('btn-ulike').onclick=function(){
-var u=load(KEY_ULIKES,{});if(!u[me.id])u[me.id]=[];
-var i=u[me.id].indexOf(viewId);if(i>=0)u[me.id].splice(i,1);else u[me.id].push(viewId);
-save(KEY_ULIKES,u);location.reload()
-}}
+var bf=document.getElementById('btn-friend');
+if(bf)bf.onclick=function(){
+var f=load(KEY_FRIENDS,{});
+if(!f[me.id])f[me.id]=[];
+var i=f[me.id].indexOf(viewId);
+if(i>=0)f[me.id].splice(i,1);else f[me.id].push(viewId);
+save(KEY_FRIENDS,f);location.reload()};
+var bl=document.getElementById('btn-ulike');
+if(bl)bl.onclick=function(){
+var u=load(KEY_ULIKES,{});
+if(!u[me.id])u[me.id]=[];
+var i=u[me.id].indexOf(viewId);
+if(i>=0)u[me.id].splice(i,1);else u[me.id].push(viewId);
+save(KEY_ULIKES,u);location.reload()}}
 }
+
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',bootProfile);
+else bootProfile();
 </script>
 </body>
 </html>
