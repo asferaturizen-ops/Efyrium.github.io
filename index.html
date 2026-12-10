@@ -44,52 +44,65 @@
       </a>
       <div class="flex items-center gap-1">
         <a href="studio.html" class="px-3 py-2 rounded-full text-xs text-sky-200/90 hover:bg-sky-500/10">Студия</a>
+        <a href="https://t.me/EFYRIUMRSES" target="_blank" rel="noopener" class="px-3 py-2 rounded-full text-xs text-sky-200/90 hover:bg-sky-500/10">Telegram</a>
         <a id="nav-auth" href="auth.html" class="px-3 py-2 rounded-full text-xs text-slate-400 hover:text-sky-300">Вход</a>
       </div>
     </div>
   </nav>
 
   <header class="relative pt-24 pb-10 px-4">
-    <div class="absolute top-20 left-1/2 -translate-x-1/2 w-[420px] h-[220px] bg-sky-500/10 blur-[90px] rounded-full pointer-events-none"></div>
-    <div class="relative max-w-2xl mx-auto text-center">
-      <h1 class="font-display text-3xl sm:text-4xl text-white leading-tight mb-3">Живые книги</h1>
-      <p class="text-slate-400 text-sm sm:text-base leading-relaxed max-w-md mx-auto">Читай. Создавай. Атмосфера в каждой главе.</p>
+    <div class="absolute top-20 left-1/2 -translate-x-1/2 w-[420px] h-[280px] bg-sky-600/15 rounded-full blur-[100px] pointer-events-none"></div>
+    <div class="relative max-w-3xl mx-auto text-center">
+      <p class="text-sky-400/80 text-[11px] tracking-[0.28em] uppercase mb-4">Новое поколение литературы</p>
+      <h1 class="font-display text-4xl sm:text-5xl font-bold leading-[1.15] mb-4">
+        <span class="bg-gradient-to-b from-sky-100 via-cyan-100 to-sky-300 bg-clip-text text-transparent">Книги, которые дышат</span>
+      </h1>
+      <p class="text-slate-400 text-[15px] max-w-md mx-auto leading-relaxed mb-8">
+        Читай с живой атмосферой. Создавай свои книги. Сохраняй избранное. Всё — в одном месте.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="#library" class="px-7 py-3 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-medium shadow-xl shadow-sky-900/40">Смотреть книги</a>
+        <a href="studio.html" class="px-7 py-3 rounded-full border border-sky-400/35 text-sky-100 text-sm">Создать книгу</a>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 pb-24">
-    <div class="mb-5">
-      <input id="search" type="search" placeholder="Поиск: книга, жанр, автор, ник..." class="w-full px-5 py-3 rounded-2xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-sky-500/40">
-    </div>
+  <section id="library" class="px-4 pb-16">
+    <div class="max-w-5xl mx-auto">
+      <h2 class="font-cinzel text-lg text-white mb-4">Библиотека</h2>
+      <div class="mb-4">
+        <input id="search" type="search" placeholder="Поиск: название, автор, жанр, ник…"
+          class="w-full px-4 py-3 rounded-2xl bg-white/5 border border-white/10 text-white text-sm outline-none focus:border-sky-500/40">
+      </div>
+      <div class="flex flex-wrap gap-2 mb-3">
+        <button type="button" class="filter-btn px-3 py-1.5 rounded-full border bg-sky-900/40 border-sky-500/30 text-sky-200 text-xs" data-f="all">Все</button>
+        <button type="button" class="filter-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-f="fav">Избранное</button>
+        <button type="button" class="filter-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-f="liked">Понравилось</button>
+      </div>
+      <div class="flex flex-wrap gap-2 mb-6">
+        <button type="button" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-tag="фэнтези">фэнтези</button>
+        <button type="button" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-tag="роман">роман</button>
+        <button type="button" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-tag="драма">драма</button>
+        <button type="button" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-tag="приключения">приключения</button>
+      </div>
 
-    <div class="flex flex-wrap gap-2 mb-3">
-      <button type="button" class="filter-btn px-3 py-1.5 rounded-full border bg-sky-900/40 border-sky-500/30 text-sky-200 text-xs" data-f="all">Все</button>
-      <button type="button" class="filter-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-f="fav">Избранное</button>
-      <button type="button" class="filter-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-f="liked">Понравилось</button>
-    </div>
-    <div class="flex flex-wrap gap-2 mb-6" id="tag-row">
-      <button type="button" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-tag="фэнтези">фэнтези</button>
-      <button type="button" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-tag="роман">роман</button>
-      <button type="button" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-tag="драма">драма</button>
-      <button type="button" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400 text-xs" data-tag="приключения">приключения</button>
-    </div>
+      <div id="people-results" class="mb-6 hidden"></div>
+      <div id="books-grid" class="grid gap-4 sm:grid-cols-2 mb-10"></div>
 
-    <div id="people-results" class="mb-6 hidden"></div>
-    <div id="books-grid" class="grid gap-4 sm:grid-cols-2 mb-10"></div>
-
-    <section class="rounded-2xl border border-sky-500/20 bg-sky-950/20 p-5">
-      <div class="text-xs text-sky-300 mb-1">Telegram</div>
-      <p class="text-slate-400 text-sm mb-3">@EFYRIUMRSES — новости и главы</p>
-      <a href="https://t.me/EFYRIUMRSES" target="_blank" rel="noopener" class="text-sky-300 text-sm">Открыть канал →</a>
-    </section>
-  </main>
+      <div class="rounded-2xl border border-sky-500/20 bg-sky-950/20 p-5 mt-8">
+        <h2 class="font-cinzel text-lg text-white mb-2">Telegram</h2>
+        <p class="text-slate-400 text-sm mb-3">@EFYRIUMRSES — новости и главы</p>
+        <a href="https://t.me/EFYRIUMRSES" target="_blank" rel="noopener" class="text-sky-300 text-sm">Открыть канал →</a>
+      </div>
+    </div>
+  </section>
 
   <script src="js/store.js"></script>
   <script src="js/search-people.js?v=2"></script>
   <script>
     (function () {
       function esc(s) {
-        return String(s || '').replace(/&/g, '&').replace(/</g, '<').replace(/>/g, '>');
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
       var mode = 'all';
       var tagFilter = '';
