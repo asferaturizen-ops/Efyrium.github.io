@@ -1,1 +1,114 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script src="js/theme-boot.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Студия — Efyrium</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Inter:wght@400;500;600&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+body{font-family:Inter,system-ui,sans-serif;background:var(--efy-bg,#030712);color:var(--efy-text,#e2e8f0)}
+.font-cinzel{font-family:Cinzel,serif}
+.editor{font-family:Lora,Georgia,serif;font-size:17px;line-height:1.8;min-height:220px;outline:none}
+.editor:empty:before{content:attr(data-placeholder);color:#64748b}
+.tool-sec{border:1px solid rgba(255,255,255,.08);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.tool-sec summary{padding:10px 12px;cursor:pointer;font-size:12px;color:#94a3b8;user-select:none;list-style:none}
+.tool-sec summary::-webkit-details-marker{display:none}
+.tool-sec[open] summary{color:#e2e8f0;border-bottom:1px solid rgba(255,255,255,.06)}
+.tool-body{padding:10px 12px 12px}
+</style>
+</head>
+<body class="min-h-screen pb-24">
+<nav class="sticky top-0 z-40 backdrop-blur-xl border-b border-white/5" style="background:color-mix(in srgb,var(--efy-bg,#030712) 88%,transparent)">
+<div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+<a href="index.html" class="text-slate-400 text-sm shrink-0">← Библиотека</a>
+<span class="font-cinzel text-sm text-white">Студия</span>
+<div class="flex items-center gap-2" id="nav-right"></div>
+</div></nav>
+<main class="max-w-3xl mx-auto px-4 pt-5" id="app">
+<p class="text-slate-500 text-sm">Загрузка…</p>
+</main>
+<script src="js/store.js"></script>
+<script src="js/efy-fix.js?v=1"></script>
+<script src="js/brand.js?v=6" defer></script>
+<script>
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function pubCount(b){return ((b.chapters||[]).filter(function(c){return c&&c.published!==false&&c.hidden!==true}).length)}
+var bid=null,cid=null,st='draft',cover=null;
+
+function boot(){
+var p=EfyStore.getProfile();
+if(!p.loggedIn){
+document.getElementById('app').innerHTML='<div class="text-center py-16"><p class="text-slate-400 mb-3">Войди, чтобы открыть студию</p><a href="auth.html?next=studio.html" class="text-sky-300">Войти</a></div>';
+return}
+document.getElementById('nav-right').innerHTML='<a href="profile.html" class="text-xs text-sky-300">'+esc(p.displayName)+'</a>'+(p.isAdmin?'<a href="vip.html" class="text-[11px] px-2 py-1 rounded-lg border border-amber-400/40 text-amber-200">VIP</a>':'');
+var html='';
+if(p.isAdmin){
+html+='<div id="admin-site" class="mb-5 p-4 rounded-2xl border border-amber-500/30 bg-amber-950/20">'+
+'<div class="text-xs text-amber-200 font-medium mb-2">VIP · оформление сайта</div>'+
+'<label class="text-[11px] text-slate-500">Логотип (круглая E)</label>'+
+'<input type="file" id="site-logo" accept="image/*" class="block w-full text-xs text-slate-400 mb-2">'+
+'<label class="text-[11px] text-slate-500">Акцент сайта</label>'+
+'<input type="color" id="site-accent" value="#38bdf8" class="w-full h-10 mb-2">'+
+'<button type="button" id="site-accent-reset" class="w-full mb-2 py-2 rounded-xl border border-white/15 text-xs text-slate-300">По умолчанию</button>'+
+'<button id="save-site" class="w-full py-2 rounded-xl bg-amber-600/40 border border-amber-400/40 text-amber-100 text-sm">Сохранить оформление</button></div>'}
+html+='<div class="flex justify-between items-center mb-4">'+
+'<h1 class="font-cinzel text-lg text-white">Мои книги</h1>'+
+'<button id="btn-new" class="px-4 py-2.5 rounded-full bg-sky-600/40 border border-sky-400/40 text-sky-100 text-sm">+ Новая книга</button></div>'+
+'<div id="my-books" class="space-y-3 mb-8"></div>'+
+'<div id="panel" class="hidden">'+
+'<div class="flex justify-between mb-4"><h2 id="ptitle" class="font-cinzel text-base text-white">Книга</h2><button id="pclose" class="text-slate-400 text-sm">Закрыть</button></div>'+
+'<div class="space-y-3 mb-4">'+
+'<input id="btitle" class="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm" placeholder="Название">'+
+'<textarea id="bsyn" rows="3" class="w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-white text-sm" placeholder="Синопсис"></textarea>'+
+'<div class="flex gap-2"><select id="bstatus" class="flex-1 px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white"><option value="draft">Черновик</option><option value="public">Публичная</option><option value="anonymous">Анонимно</option></select></div>'+
+'<div class="flex gap-2"><button id="bsave" class="flex-1 py-2.5 rounded-xl bg-sky-600/40 border border-sky-400/35 text-sky-100 text-sm">Сохранить книгу</button><button id="bdel" class="px-4 py-2.5 rounded-xl border border-rose-500/30 text-rose-300 text-sm hidden">Удалить</button></div>'+
+'</div>'+
+'<div id="chblock" class="hidden mt-6"><div class="flex justify-between mb-2"><h3 class="text-sm text-white">Главы</h3><button id="btn-newch" class="text-xs text-sky-300">+ Глава</button></div><div id="chlist" class="space-y-2"></div></div>'+
+'<div id="ched" class="hidden mt-6 p-4 rounded-2xl border border-white/10 bg-black/20">'+
+'<input id="cht" class="w-full mb-3 px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-white text-sm" placeholder="Название главы">'+
+'<div id="chb" class="editor mt-3 px-3 py-3 rounded-xl bg-black/30 border border-white/5 text-slate-200" contenteditable="true" data-placeholder="Пиши главу…"></div>'+
+'<div class="flex gap-2 mt-3"><button id="sch" class="flex-1 py-2.5 rounded-xl bg-sky-600/40 border border-sky-400/35 text-sky-100 text-sm">Сохранить главу</button><button id="chcancel" class="px-4 py-2.5 rounded-xl border border-white/10 text-slate-400 text-sm">Отмена</button></div>'+
+'</div></div>';
+document.getElementById('app').innerHTML=html;
+try{var site=JSON.parse(localStorage.getItem('efy_site_brand')||'{}')||{};if(site.accent)document.getElementById('site-accent').value=site.accent}catch(e){}
+listBooks();
+wire();
+}
+
+function listBooks(){
+var list=EfyStore.getMyBooks(),el=document.getElementById('my-books');
+if(!list.length){el.innerHTML='<p class="text-xs text-slate-500">Пока нет книг</p>';return}
+el.innerHTML=list.map(function(b){return '<button data-o="'+b.id+'" class="w-full text-left px-4 py-3.5 rounded-2xl bg-white/[0.03] border border-white/10"><div class="flex justify-between"><div><div class="text-white text-sm">'+esc(b.title)+'</div><div class="text-[11px] text-slate-500">'+pubCount(b)+' гл.</div></div><span class="text-sky-400 text-xs">Изменить</span></div></button>'}).join('');
+el.querySelectorAll('[data-o]').forEach(function(b){b.onclick=function(){openBook(b.dataset.o)}})}
+
+function openNew(){bid=null;cid=null;cover=null;document.getElementById('panel').classList.remove('hidden');
+document.getElementById('ptitle').textContent='Новая книга';document.getElementById('btitle').value='';document.getElementById('bsyn').value='';document.getElementById('bstatus').value='draft';document.getElementById('bdel').classList.add('hidden');document.getElementById('chblock').classList.add('hidden');document.getElementById('ched').classList.add('hidden')}
+function openBook(id){var b=EfyStore.getBook(id);if(!b)return;bid=id;cid=null;cover=b.cover||null;document.getElementById('panel').classList.remove('hidden');
+document.getElementById('ptitle').textContent='Редактирование';document.getElementById('btitle').value=b.title||'';document.getElementById('bsyn').value=b.synopsis||'';document.getElementById('bstatus').value=b.status||'draft';document.getElementById('bdel').classList.toggle('hidden',!!b.isOfficial);document.getElementById('chblock').classList.remove('hidden');document.getElementById('ched').classList.add('hidden');renderCh(b)}
+function renderCh(book){var el=document.getElementById('chlist');if(!book.chapters||!book.chapters.length){el.innerHTML='<p class="text-xs text-slate-500">Нет глав</p>';return}
+el.innerHTML=book.chapters.map(function(ch){var pub=ch.published!==false;return '<div class="p-3 rounded-xl border border-white/10 bg-white/[0.02]"><div class="text-[10px] text-slate-500 mb-0.5">Глава '+ch.num+(pub?' · <span class="text-emerald-400">открыта</span>':' · <span class="text-amber-400">скрыта</span>')+'</div><div class="text-sm text-white mb-2">'+esc(ch.title||'Без названия')+'</div><div class="flex flex-wrap gap-2"><button data-read="'+ch.id+'" class="text-[11px] px-2 py-1 rounded-lg border border-sky-500/30 text-sky-300">Читать</button><button data-edit="'+ch.id+'" class="text-[11px] px-2 py-1 rounded-lg border border-white/15 text-slate-300">Изменить</button><button data-pub="'+ch.id+'" class="text-[11px] px-2 py-1 rounded-lg border border-white/15 text-slate-300">'+(pub?'Скрыть':'Открыть')+'</button><button data-del="'+ch.id+'" class="text-[11px] px-2 py-1 rounded-lg border border-rose-500/30 text-rose-300">Удалить</button></div></div>'}).join('');
+el.querySelectorAll('[data-edit]').forEach(function(b){b.onclick=function(){openCh(b.dataset.edit)}});
+el.querySelectorAll('[data-read]').forEach(function(b){b.onclick=function(){location.href='reader.html?book='+encodeURIComponent(bid)+'&ch='+encodeURIComponent(b.dataset.read)}});
+el.querySelectorAll('[data-pub]').forEach(function(b){b.onclick=function(){var book=EfyStore.getBook(bid);var ch=book.chapters.find(function(c){return c.id===b.dataset.pub});if(!ch)return;EfyStore.updateChapter(bid,ch.id,{published:ch.published===false});renderCh(EfyStore.getBook(bid));listBooks()}});
+el.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){if(!confirm('Удалить главу?'))return;EfyStore.deleteChapter(bid,b.dataset.del);renderCh(EfyStore.getBook(bid));listBooks()}})}
+function openCh(id){var book=EfyStore.getBook(bid);var ch=book.chapters.find(function(c){return c.id===id});if(!ch)return;cid=id;document.getElementById('ched').classList.remove('hidden');document.getElementById('cht').value=ch.title||'';document.getElementById('chb').innerHTML=ch.html||'<p></p>';document.getElementById('ched').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function openNewCh(){if(!bid)return;cid=null;document.getElementById('ched').classList.remove('hidden');document.getElementById('cht').value='';document.getElementById('chb').innerHTML='<p></p>'}
+function wire(){
+document.getElementById('btn-new').onclick=openNew;
+document.getElementById('pclose').onclick=function(){document.getElementById('panel').classList.add('hidden');bid=null};
+document.getElementById('bsave').onclick=function(){var patch={title:document.getElementById('btitle').value,synopsis:document.getElementById('bsyn').value,status:document.getElementById('bstatus').value};if(bid)EfyStore.updateBook(bid,patch);else{var b=EfyStore.createBook(patch);if(!b){alert('Ошибка');return}bid=b.id;document.getElementById('bdel').classList.remove('hidden');document.getElementById('chblock').classList.remove('hidden');document.getElementById('ptitle').textContent='Редактирование'}listBooks();alert('Сохранено')};
+document.getElementById('bdel').onclick=function(){if(!bid||!confirm('Удалить книгу?'))return;EfyStore.deleteBook(bid);document.getElementById('panel').classList.add('hidden');bid=null;listBooks()};
+document.getElementById('btn-newch').onclick=openNewCh;
+document.getElementById('chcancel').onclick=function(){document.getElementById('ched').classList.add('hidden')};
+document.getElementById('sch').onclick=function(){if(!bid)return;var title=document.getElementById('cht').value||'Без названия',html=document.getElementById('chb').innerHTML;if(cid)EfyStore.updateChapter(bid,cid,{title:title,html:html});else{var ch=EfyStore.addChapter(bid,{title:title,html:html,published:true});if(ch)cid=ch.id}renderCh(EfyStore.getBook(bid));document.getElementById('ched').classList.add('hidden');listBooks()};
+var resetBtn=document.getElementById('site-accent-reset');
+if(resetBtn)resetBtn.onclick=function(){var a=document.getElementById('site-accent');a.value='#38bdf8';try{var brand=JSON.parse(localStorage.getItem('efy_site_brand')||'{}')||{};brand.accent='#38bdf8';localStorage.setItem('efy_site_brand',JSON.stringify(brand))}catch(e){}if(window.EfyVipTheme&&EfyVipTheme.resetToDefault)EfyVipTheme.resetToDefault();alert('Сброшено')};
+var saveSite=document.getElementById('save-site');
+if(saveSite)saveSite.onclick=function(){var accent=document.getElementById('site-accent').value;var brand={};try{brand=JSON.parse(localStorage.getItem('efy_site_brand')||'{}')||{}}catch(e){}brand.accent=accent;var file=document.getElementById('site-logo').files[0];if(file){var r=new FileReader();r.onload=function(){brand.logo=r.result;localStorage.setItem('efy_site_brand',JSON.stringify(brand));alert('Сохранено');location.reload()};r.readAsDataURL(file)}else{localStorage.setItem('efy_site_brand',JSON.stringify(brand));alert('Сохранено')}}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+</script>
+</body>
+</html>
