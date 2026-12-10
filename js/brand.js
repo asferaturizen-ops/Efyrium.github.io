@@ -24,7 +24,8 @@
   }
 
   function loadScript(src) {
-    if (document.querySelector('script[src*="' + src.split('?')[0].split('/').pop() + '"]')) return;
+    var base = src.split('?')[0].split('/').pop();
+    if (document.querySelector('script[src*="' + base + '"]')) return;
     var s = document.createElement('script');
     s.src = src;
     s.defer = true;
@@ -32,20 +33,39 @@
   }
 
   function loadCss(href) {
-    if (document.querySelector('link[href*="' + href.split('?')[0].split('/').pop() + '"]')) return;
+    var base = href.split('?')[0].split('/').pop();
+    if (document.querySelector('link[href*="' + base + '"]')) return;
     var l = document.createElement('link');
     l.rel = 'stylesheet';
     l.href = href;
     document.head.appendChild(l);
   }
 
+  function injectVipLink() {
+    try {
+      if (typeof EfyStore === 'undefined' || !EfyStore.isAdmin || !EfyStore.isAdmin()) return;
+      if (document.getElementById('efy-vip-link')) return;
+      var a = document.createElement('a');
+      a.id = 'efy-vip-link';
+      a.href = 'vip.html';
+      a.textContent = 'VIP';
+      a.className = 'text-[11px] px-2 py-1 rounded-lg border border-amber-400/40 text-amber-200';
+      a.style.marginLeft = '8px';
+      var nav = document.querySelector('nav .max-w-3xl, nav > div, header .max-w-3xl');
+      if (nav) nav.appendChild(a);
+    } catch (e) {}
+  }
+
   function boot() {
     applyBrand();
+    loadScript('js/vip-theme.js?v=1');
     var path = (location.pathname || '').toLowerCase();
     if (path.indexOf('studio') >= 0) {
       loadCss('fx-library.css?v=3');
       loadScript('js/studio-crop.js?v=3');
       loadScript('js/studio-boost.js?v=3');
+      setTimeout(injectVipLink, 300);
+      setTimeout(injectVipLink, 1200);
     }
     if (path.indexOf('reader') >= 0) {
       loadCss('fx-library.css?v=3');
