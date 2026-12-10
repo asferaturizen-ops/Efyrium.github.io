@@ -1,8 +1,31 @@
 /**
- * reader-books.js — after official reader-app loads, swap in user book chapters from EfyStore.
- * Official book (no id or id=rses) keeps built-in chapters.
+ * reader-books.js — swap user book chapters; prevent official-chapter flash
  */
 (function () {
+  var params = new URLSearchParams(location.search);
+  var bookId = params.get('id');
+  var isUserBook = !!(bookId && bookId !== 'rses');
+
+  // Hide content immediately if loading a user book (prevents flash of official ch.1)
+  if (isUserBook) {
+    try {
+      var st = document.createElement('style');
+      st.id = 'efy-hide-until-ready';
+      st.textContent = '#content,.reader-text,#ch-title,#ch-num{visibility:hidden!important;opacity:0!important}';
+      document.documentElement.appendChild(st);
+    } catch (e) {}
+  }
+
+  function showContent() {
+    var el = document.getElementById('efy-hide-until-ready');
+    if (el) el.remove();
+    var c = document.getElementById('content');
+    if (c) {
+      c.style.visibility = '';
+      c.style.opacity = '';
+    }
+  }
+
   function roman(n) {
     var r = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X',
       'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX'];
@@ -38,11 +61,12 @@
     if (typeof EfyStore === 'undefined') return false;
     if (typeof chapters === 'undefined' || typeof load !== 'function') return false;
 
-    var params = new URLSearchParams(location.search);
-    var bookId = params.get('id');
     var startCh = parseInt(params.get('ch') || '1', 10) || 1;
 
-    if (!bookId || bookId === 'rses') return false;
+    if (!isUserBook) {
+      showContent();
+      return true;
+    }
 
     var book = EfyStore.getBook(bookId);
     if (!book || !book.chapters || !book.chapters.length) {
@@ -53,10 +77,10 @@
       }
       var titleEl = document.querySelector('#top-bar .font-cinzel');
       if (titleEl && book) titleEl.textContent = book.title || 'Книга';
+      showContent();
       return true;
     }
 
-    // Clear official chapters and fill with this book
     Object.keys(chapters).forEach(function (k) {
       delete chapters[k];
     });
@@ -77,24 +101,30 @@
 
     rebuildChapterList();
 
-    if (!chapters[startCh]) startCh = Object.keys(chapters).map(Number).sort(function (a, b) { return a - b; })[0] || 1;
+    if (!chapters[startCh]) {
+      startCh = Object.keys(chapters).map(Number).sort(function (a, b) { return a - b; })[0] || 1;
+    }
     load(startCh);
+    showContent();
     return true;
   }
 
   function tryApply(attempts) {
     if (applyUserBook()) return;
-    if (attempts <= 0) return;
+    if (attempts <= 0) {
+      showContent();
+      return;
+    }
     setTimeout(function () {
       tryApply(attempts - 1);
-    }, 50);
+    }, 30);
   }
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
-      tryApply(40);
+      tryApply(60);
     });
   } else {
-    tryApply(40);
+    tryApply(60);
   }
 })();
