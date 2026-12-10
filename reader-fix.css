@@ -1,0 +1,7 @@
+/* Hide the thin center line that distracted from reading */
+.spotlight::after {
+  display: none !important;
+  content: none !important;
+  opacity: 0 !important;
+  height: 0 !important;
+}
