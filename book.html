@@ -11,9 +11,7 @@
     .font-cinzel { font-family: Cinzel, serif; }
     .font-display { font-family: 'Playfair Display', serif; }
     .book-cover {
-      background:
-        radial-gradient(ellipse 80% 50% at 50% 20%, rgba(56,189,248,0.3), transparent 55%),
-        linear-gradient(165deg, #0a1525 0%, #061018 50%, #030a12 100%);
+      background: radial-gradient(ellipse 80% 50% at 50% 20%, rgba(56,189,248,0.3), transparent 55%), linear-gradient(165deg, #0a1525, #030a12);
     }
   </style>
 </head>
@@ -24,76 +22,59 @@
       <a href="studio.html" class="text-xs text-sky-300/80">Студия</a>
     </div>
   </nav>
-
   <main class="pt-20 pb-16 px-4 max-w-3xl mx-auto">
     <div id="content" class="text-center text-slate-500 py-20">Загрузка…</div>
   </main>
-
   <script src="js/store.js"></script>
   <script>
-    const params = new URLSearchParams(location.search);
-    const id = params.get('id');
-    const book = id ? EfyStore.getBook(id) : null;
-
-    function escapeHtml(s) {
+    function esc(s) {
       return String(s || '').replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>');
     }
+    var id = new URLSearchParams(location.search).get('id');
+    var book = id ? EfyStore.getBook(id) : null;
+    var p = EfyStore.getProfile();
+    var canSee = book && (book.isOfficial || book.status === 'public' || book.status === 'anonymous' || (p.loggedIn && (book.authorId === p.id || p.isAdmin)));
 
-    if (!book || (book.status === 'draft' && !book.isOfficial && book.authorId !== EfyStore.getProfile().id)) {
+    if (!canSee) {
       document.getElementById('content').innerHTML = '<p class="text-slate-400">Книга не найдена или скрыта.</p><a href="index.html" class="text-sky-400 text-sm mt-4 inline-block">В библиотеку</a>';
     } else {
-      const liked = EfyStore.isLiked(book.id);
-      const fav = EfyStore.isFavorite(book.id);
-      const letter = (book.title || 'E')[0];
       document.title = book.title + ' — Efyrium';
-      document.getElementById('content').innerHTML = `
-        <div class="flex flex-col sm:flex-row gap-8 items-start text-left">
-          <div class="mx-auto sm:mx-0 shrink-0">
-            <div class="relative aspect-[3/4] w-44 rounded-2xl overflow-hidden border border-sky-500/20 shadow-2xl book-cover flex flex-col items-center justify-center p-5 text-center">
-              <div class="w-14 h-14 mb-3 rounded-full bg-sky-400/20 border border-sky-300/25 flex items-center justify-center">
-                <span class="font-cinzel text-2xl text-sky-100">${escapeHtml(letter)}</span>
-              </div>
-              <div class="font-display text-sm text-sky-50 leading-tight">${escapeHtml(book.title)}</div>
-              <div class="text-[9px] text-sky-400/50 tracking-widest uppercase mt-2">${escapeHtml(book.authorName)}</div>
-            </div>
-          </div>
-          <div class="flex-1 w-full">
-            <div class="flex flex-wrap gap-2 mb-3">
-              ${(book.tags || []).map(t => `<span class="px-2.5 py-1 rounded-full bg-sky-900/30 border border-sky-500/25 text-sky-200 text-[11px]">${escapeHtml(t)}</span>`).join('')}
-            </div>
-            <h1 class="font-cinzel text-2xl sm:text-3xl text-white mb-2 leading-tight">${escapeHtml(book.title)}</h1>
-            <p class="text-sm text-slate-400 mb-1">${escapeHtml(book.authorName || 'Автор')}</p>
-            <p class="text-slate-400 text-sm leading-relaxed mb-6">${escapeHtml(book.synopsis || '')}</p>
-            <div class="flex flex-wrap gap-3 mb-8">
-              <a href="reader.html?id=${encodeURIComponent(book.id)}" class="px-6 py-3 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-medium shadow-lg shadow-sky-900/30">Читать</a>
-              <button type="button" id="btn-like" class="px-5 py-3 rounded-full border border-white/15 text-sm ${liked ? 'text-rose-400 border-rose-500/30' : 'text-slate-300'}">${liked ? '♥ Нравится' : '♡ Лайк'}</button>
-              <button type="button" id="btn-fav" class="px-5 py-3 rounded-full border border-white/15 text-sm ${fav ? 'text-amber-300 border-amber-500/30' : 'text-slate-300'}">${fav ? '★ В избранном' : '☆ В избранное'}</button>
-            </div>
-            <h2 class="font-cinzel text-base text-white mb-3">Оглавление</h2>
-            <div class="space-y-2">
-              ${(book.chapters || []).length ? book.chapters.map(ch => `
-                <a href="reader.html?id=${encodeURIComponent(book.id)}&ch=${ch.num}" class="flex items-center justify-between px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10 hover:border-sky-500/30 transition">
-                  <div>
-                    <span class="text-[10px] text-sky-400/80">Глава ${ch.num}</span>
-                    <p class="text-sm text-white mt-0.5">${escapeHtml(ch.title)}</p>
-                  </div>
-                  <span class="text-sky-300/80 text-xs">Читать →</span>
-                </a>`).join('') : '<p class="text-sm text-slate-500">Глав пока нет.</p>'}
-            </div>
-          </div>
-        </div>`;
+      var liked = EfyStore.isLiked(book.id);
+      var fav = EfyStore.isFavorite(book.id);
+      var bw = book.borderWidth != null ? book.borderWidth : 2;
+      var bc = book.borderColor || '#38bdf8';
+      var coverInner = book.cover
+        ? '<img src="' + book.cover + '" class="absolute inset-0 w-full h-full object-cover" alt="">'
+        : '<div class="book-cover absolute inset-0 flex flex-col items-center justify-center p-5 text-center"><div class="w-14 h-14 mb-3 rounded-full bg-sky-400/20 border border-sky-300/25 flex items-center justify-center"><span class="font-cinzel text-2xl text-sky-100">' + esc((book.title||'E')[0]) + '</span></div><div class="font-display text-sm text-sky-50">' + esc(book.title) + '</div></div>';
+
+      document.getElementById('content').innerHTML =
+        '<div class="flex flex-col sm:flex-row gap-8 items-start text-left">' +
+        '<div class="mx-auto sm:mx-0 shrink-0"><div class="relative aspect-[3/4] w-44 rounded-2xl overflow-hidden shadow-2xl" style="border:' + bw + 'px solid ' + bc + '">' + coverInner + '</div></div>' +
+        '<div class="flex-1 w-full">' +
+        '<div class="flex flex-wrap gap-2 mb-3">' + (book.tags||[]).map(function(t){return '<span class="px-2.5 py-1 rounded-full bg-sky-900/30 border border-sky-500/25 text-sky-200 text-[11px]">' + esc(t) + '</span>';}).join('') + '</div>' +
+        '<h1 class="font-cinzel text-2xl sm:text-3xl text-white mb-2">' + esc(book.title) + '</h1>' +
+        '<p class="text-sm text-slate-400 mb-1">' + esc(book.authorName || '') + '</p>' +
+        '<p class="text-slate-400 text-sm leading-relaxed mb-6">' + esc(book.synopsis || '') + '</p>' +
+        '<div class="flex flex-wrap gap-3 mb-8">' +
+        '<a href="reader.html?id=' + encodeURIComponent(book.id) + '" class="px-6 py-3 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-medium">Читать</a>' +
+        '<button type="button" id="btn-like" class="px-5 py-3 rounded-full border border-white/15 text-sm ' + (liked?'text-rose-400':'text-slate-300') + '">' + (liked?'♥ Нравится':'♡ Лайк') + '</button>' +
+        '<button type="button" id="btn-fav" class="px-5 py-3 rounded-full border border-white/15 text-sm ' + (fav?'text-amber-300':'text-slate-300') + '">' + (fav?'★ В избранном':'☆ В избранное') + '</button>' +
+        '</div>' +
+        '<h2 class="font-cinzel text-base text-white mb-3">Оглавление</h2><div class="space-y-2">' +
+        ((book.chapters||[]).length ? book.chapters.map(function(ch){
+          return '<a href="reader.html?id=' + encodeURIComponent(book.id) + '&ch=' + ch.num + '" class="flex items-center justify-between px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10"><div><span class="text-[10px] text-sky-400/80">Глава ' + ch.num + '</span><p class="text-sm text-white mt-0.5">' + esc(ch.title) + '</p></div><span class="text-sky-300/80 text-xs">Читать →</span></a>';
+        }).join('') : '<p class="text-sm text-slate-500">Глав пока нет.</p>') +
+        '</div></div></div>';
 
       document.getElementById('btn-like').onclick = function () {
-        const on = EfyStore.toggleLike(book.id);
+        var on = EfyStore.toggleLike(book.id);
         this.textContent = on ? '♥ Нравится' : '♡ Лайк';
         this.classList.toggle('text-rose-400', on);
-        this.classList.toggle('border-rose-500/30', on);
       };
       document.getElementById('btn-fav').onclick = function () {
-        const on = EfyStore.toggleFavorite(book.id);
+        var on = EfyStore.toggleFavorite(book.id);
         this.textContent = on ? '★ В избранном' : '☆ В избранное';
         this.classList.toggle('text-amber-300', on);
-        this.classList.toggle('border-amber-500/30', on);
       };
     }
   </script>
