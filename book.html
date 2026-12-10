@@ -2,143 +2,151 @@
 <html lang="ru">
 <head>
 <script src="js/theme-boot.js"></script>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Книга — Efyrium</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Playfair+Display:wght@600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: Inter, system-ui, sans-serif; background: #030712; color: #e2e8f0; }
-    .font-cinzel { font-family: Cinzel, serif; }
-    .font-display { font-family: 'Playfair Display', serif; }
-    .book-cover {
-      background: radial-gradient(ellipse 80% 50% at 50% 20%, rgba(56,189,248,0.3), transparent 55%), linear-gradient(165deg, #0a1525, #030a12);
-    }
-  </style>
-  <script src="js/brand.js?v=5" defer></script>
-  <script src="js/vip-theme.js?v=2" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Книга — Efyrium</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { -webkit-tap-highlight-color: transparent; scrollbar-width: none; }
+  *::-webkit-scrollbar { display: none; }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    background: var(--efy-bg, #030712);
+    color: var(--efy-text, #e2e8f0);
+    min-height: 100vh;
+  }
+  .font-display { font-family: 'Playfair Display', Cinzel, serif; }
+  .font-cinzel { font-family: Cinzel, serif; }
+  .cover-hero {
+    width: 11.5rem;
+    aspect-ratio: 3/4;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.45);
+    background: linear-gradient(160deg, #0c1929, #061018);
+  }
+  .cover-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ch-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.9rem 1rem;
+    border-radius: 0.9rem;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+  }
+  .ch-row:active { background: rgba(255,255,255,0.06); }
+  .btn-primary {
+    display: block; text-align: center;
+    padding: 0.9rem 1.25rem;
+    border-radius: 9999px;
+    background: linear-gradient(120deg, #0ea5e9, #4f46e5);
+    color: #fff; font-weight: 600; font-size: 0.95rem;
+    box-shadow: 0 8px 24px rgba(14,165,233,0.25);
+  }
+  .btn-ghost {
+    display: block; text-align: center;
+    padding: 0.85rem 1.25rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255,255,255,0.12);
+    color: #e2e8f0; font-size: 0.9rem;
+  }
+</style>
+<script src="js/store.js"></script>
+<script src="js/efy-fix.js?v=1"></script>
+<script src="js/brand.js?v=6" defer></script>
 </head>
-<body class="min-h-screen">
-  <nav class="fixed top-0 inset-x-0 z-50 bg-[#030712]/85 backdrop-blur-xl border-b border-white/5">
-    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between">
-      <a href="index.html" class="text-slate-400 text-sm">← Библиотека</a>
-      <a href="studio.html" class="text-xs text-sky-300/80">Студия</a>
-    </div>
-  </nav>
-  <main class="pt-20 pb-16 px-4 max-w-3xl mx-auto">
-    <div id="content" class="text-center text-slate-500 py-20">Загрузка…</div>
-  </main>
-  <script src="js/store.js"></script>
-  <script>
-    function esc(s) {
-      return String(s || '')
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"');
-    }
-    var id = new URLSearchParams(location.search).get('id');
-    var book = id ? EfyStore.getBook(id) : null;
-    var p = EfyStore.getProfile();
-    var canSee = book && (book.isOfficial || book.status === 'public' || book.status === 'anonymous' || (p.loggedIn && (book.authorId === p.id || p.isAdmin)));
+<body class="pb-10">
+<nav class="sticky top-0 z-40 border-b border-white/5" style="background:color-mix(in srgb,var(--efy-bg,#030712) 92%,transparent);backdrop-filter:blur(14px)">
+  <div class="max-w-lg mx-auto px-4 h-12 flex items-center justify-between">
+    <a href="index.html" class="text-sm text-slate-400">← Библиотека</a>
+    <span class="font-cinzel text-xs text-slate-300">Книга</span>
+    <a href="studio.html" class="text-xs text-sky-300">Студия</a>
+  </div>
+</nav>
 
-    if (!canSee) {
-      document.getElementById('content').innerHTML =
-        '<p class="text-slate-400">Книга не найдена или скрыта.</p><a href="index.html" class="text-sky-400 text-sm mt-4 inline-block">В библиотеку</a>';
-    } else {
-      document.title = book.title + ' — Efyrium';
-      var liked = EfyStore.isLiked(book.id);
-      var fav = EfyStore.isFavorite(book.id);
-      var bw = book.borderWidth != null ? book.borderWidth : 2;
-      var bc = book.borderColor || '#38bdf8';
-      var coverInner = book.cover
-        ? '<img src="' + book.cover + '" class="absolute inset-0 w-full h-full object-cover" alt="">'
-        : '<div class="book-cover absolute inset-0 flex flex-col items-center justify-center p-5 text-center"><div class="w-14 h-14 mb-3 rounded-full bg-sky-400/20 border border-sky-300/25 flex items-center justify-center"><span class="font-cinzel text-2xl text-sky-100">' +
-          esc((book.title || 'E')[0]) +
-          '</span></div><div class="font-display text-sm text-sky-50">' +
-          esc(book.title) +
-          '</div></div>';
+<main class="max-w-lg mx-auto px-4 pt-6" id="content">
+  <p class="text-slate-500 text-sm">Загрузка…</p>
+</main>
 
-      var chapters = (book.chapters || []).filter(function (ch) {
-        return ch.published !== false;
-      });
-      var firstCh = chapters.length ? chapters[0].num : 1;
-      var readHref = 'reader.html?id=' + encodeURIComponent(book.id) + '&ch=' + firstCh;
+<script>
+(function () {
+  function esc(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  var id = new URLSearchParams(location.search).get('id') || 'rses';
+  var book = EfyStore.getBook(id);
+  if (!book) {
+    document.getElementById('content').innerHTML = '<p class="text-slate-400">Книга не найдена. <a class="text-sky-300" href="index.html">В каталог</a></p>';
+    return;
+  }
 
-      var tocHtml = chapters.length
-        ? chapters
-            .map(function (ch) {
-              return (
-                '<a href="reader.html?id=' +
-                encodeURIComponent(book.id) +
-                '&ch=' +
-                ch.num +
-                '" class="flex items-center justify-between px-4 py-3 rounded-xl bg-white/[0.04] border border-white/10"><div><span class="text-[10px] text-sky-400/80">Глава ' +
-                ch.num +
-                '</span><p class="text-sm text-white mt-0.5">' +
-                esc(ch.title) +
-                '</p></div><span class="text-sky-300/80 text-xs">Читать →</span></a>'
-              );
-            })
-            .join('')
-        : '<p class="text-sm text-slate-500">Открытых глав пока нет.</p>';
+  var chapters = (book.chapters || []).filter(function (ch) {
+    return ch && ch.published !== false && ch.hidden !== true;
+  });
+  var firstCh = chapters.length ? (chapters[0].num || 1) : 1;
+  var readHref = 'reader.html?id=' + encodeURIComponent(book.id) + '&ch=' + firstCh;
+  var bw = book.borderWidth != null ? book.borderWidth : 2;
+  var bc = book.borderColor || '#38bdf8';
 
-      document.getElementById('content').innerHTML =
-        '<div class="flex flex-col sm:flex-row gap-8 items-start text-left">' +
-        '<div class="mx-auto sm:mx-0 shrink-0"><div class="relative aspect-[3/4] w-44 rounded-2xl overflow-hidden shadow-2xl" style="border:' +
-        bw +
-        'px solid ' +
-        bc +
-        '">' +
-        coverInner +
-        '</div></div>' +
-        '<div class="flex-1 w-full">' +
-        '<div class="flex flex-wrap gap-2 mb-3">' +
-        (book.tags || [])
-          .map(function (t) {
-            return '<span class="px-2.5 py-1 rounded-full bg-sky-900/30 border border-sky-500/25 text-sky-200 text-[11px]">' + esc(t) + '</span>';
-          })
-          .join('') +
-        '</div>' +
-        '<h1 class="font-cinzel text-2xl sm:text-3xl text-white mb-2">' +
-        esc(book.title) +
-        '</h1>' +
-        '<p class="text-sm text-slate-400 mb-1">' +
-        esc(book.authorName || '') +
-        '</p>' +
-        '<p class="text-slate-400 text-sm leading-relaxed mb-6">' +
-        esc(book.synopsis || '') +
-        '</p>' +
-        '<div class="flex flex-wrap gap-3 mb-8">' +
-        '<a href="' +
-        readHref +
-        '" class="px-6 py-3 rounded-full bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-medium">Читать</a>' +
-        '<button type="button" id="btn-like" class="px-5 py-3 rounded-full border border-white/15 text-sm ' +
-        (liked ? 'text-rose-400' : 'text-slate-300') +
-        '">' +
-        (liked ? '♥ Нравится' : '♡ Лайк') +
-        '</button>' +
-        '<button type="button" id="btn-fav" class="px-5 py-3 rounded-full border border-white/15 text-sm ' +
-        (fav ? 'text-amber-300' : 'text-slate-300') +
-        '">' +
-        (fav ? '★ В избранном' : '☆ В избранное') +
-        '</button>' +
-        '</div>' +
-        '<h2 class="font-cinzel text-base text-white mb-3">Оглавление</h2><div class="space-y-2">' +
-        tocHtml +
-        '</div></div></div>';
+  var coverInner = book.cover
+    ? '<img src="' + book.cover + '" alt="">'
+    : '<div class="w-full h-full flex flex-col items-center justify-center p-4 text-center"><span class="font-cinzel text-3xl text-sky-200 mb-2">' +
+      esc((book.title || 'E')[0]) + '</span><span class="text-xs text-sky-100/70 leading-snug">' + esc(book.title) + '</span></div>';
 
-      document.getElementById('btn-like').onclick = function () {
-        var on = EfyStore.toggleLike(book.id);
-        this.textContent = on ? '♥ Нравится' : '♡ Лайк';
-        this.classList.toggle('text-rose-400', on);
-      };
-      document.getElementById('btn-fav').onclick = function () {
-        var on = EfyStore.toggleFavorite(book.id);
-        this.textContent = on ? '★ В избранном' : '☆ В избранное';
-        this.classList.toggle('text-amber-300', on);
-      };
-    }
-  </script>
+  var tags = (book.tags || []).map(function (t) {
+    return '<span class="px-2.5 py-1 rounded-full bg-sky-900/25 border border-sky-500/20 text-sky-200 text-[11px]">' + esc(t) + '</span>';
+  }).join('');
+
+  var toc = chapters.length
+    ? chapters.map(function (ch) {
+        return (
+          '<a class="ch-row" href="reader.html?id=' + encodeURIComponent(book.id) + '&ch=' + (ch.num || '') + '">' +
+          '<div><div class="text-[10px] text-sky-400/80">Глава ' + (ch.num || '') + '</div>' +
+          '<div class="text-sm text-white mt-0.5">' + esc(ch.title || 'Без названия') + '</div></div>' +
+          '<span class="text-sky-300 text-xs shrink-0">Читать</span></a>'
+        );
+      }).join('')
+    : '<p class="text-sm text-slate-500">Открытых глав пока нет.</p>';
+
+  document.getElementById('content').innerHTML =
+    '<div class="flex flex-col items-center text-center mb-6">' +
+    '<div class="cover-hero mb-4" style="border:' + bw + 'px solid ' + bc + '">' + coverInner + '</div>' +
+    '<h1 class="font-display text-xl text-white leading-snug px-2">' + esc(book.title) + '</h1>' +
+    '<a href="profile.html?id=' + encodeURIComponent(book.authorId || '') + '" class="text-sm text-sky-300 mt-1.5">' + esc(book.authorName || 'Автор') + '</a>' +
+    '<div class="text-[11px] text-slate-500 mt-1">' + chapters.length + ' гл.' +
+    (book.isOfficial ? ' · <span class="text-sky-400">Офиц.</span>' : '') + '</div>' +
+    (tags ? '<div class="flex flex-wrap justify-center gap-1.5 mt-3">' + tags + '</div>' : '') +
+    '</div>' +
+
+    (book.synopsis
+      ? '<section class="mb-5"><h2 class="text-xs text-slate-500 uppercase tracking-wider mb-2">О книге</h2>' +
+        '<p class="text-sm text-slate-300 leading-relaxed">' + esc(book.synopsis) + '</p></section>'
+      : '') +
+
+    '<div class="grid grid-cols-1 gap-2 mb-6">' +
+    (chapters.length
+      ? '<a class="btn-primary" href="' + readHref + '">Читать с 1 главы</a>'
+      : '') +
+    '<div class="grid grid-cols-2 gap-2">' +
+    '<button type="button" id="btn-like" class="btn-ghost">' + (EfyStore.isLiked(book.id) ? '♥ В избранном лайков' : '♡ Лайк') + '</button>' +
+    '<button type="button" id="btn-fav" class="btn-ghost">' + (EfyStore.isFavorite(book.id) ? '★ В избранном' : '☆ В избранное') + '</button>' +
+    '</div></div>' +
+
+    '<section class="mb-8">' +
+    '<h2 class="font-cinzel text-sm text-white mb-3">Оглавление</h2>' +
+    '<div class="space-y-2">' + toc + '</div></section>';
+
+  document.getElementById('btn-like').onclick = function () {
+    var on = EfyStore.toggleLike(book.id);
+    this.textContent = on ? '♥ Лайк' : '♡ Лайк';
+  };
+  document.getElementById('btn-fav').onclick = function () {
+    var on = EfyStore.toggleFavorite(book.id);
+    this.textContent = on ? '★ В избранном' : '☆ В избранное';
+  };
+
+  document.title = (book.title || 'Книга') + ' — Efyrium';
+})();
+</script>
 </body>
 </html>
