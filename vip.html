@@ -9,23 +9,34 @@
   <style>
     body { font-family: Inter, system-ui, sans-serif; background: #030712; color: #e2e8f0; min-height: 100vh; }
     .font-cinzel { font-family: Cinzel, serif; }
-    .swatch { width: 100%; height: 56px; border-radius: 14px; border: 1px solid rgba(255,255,255,.12); cursor: pointer; }
-    .swatch.active { outline: 2px solid var(--efy-accent, #38bdf8); outline-offset: 3px; }
-    input[type=color] { width: 42px; height: 32px; border: none; background: transparent; padding: 0; cursor: pointer; }
+    .swatch {
+      width: 100%; min-height: 52px; border-radius: 14px;
+      border: 2px solid transparent; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 500; color: #fff;
+      text-shadow: 0 1px 2px rgba(0,0,0,.45);
+      transition: transform .15s, border-color .15s;
+    }
+    .swatch:active { transform: scale(0.97); }
+    .swatch.active { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+    input[type=color] {
+      width: 48px; height: 36px; border: none; background: transparent;
+      padding: 0; cursor: pointer; border-radius: 8px;
+    }
   </style>
   <script src="js/store.js"></script>
-  <script src="js/vip-theme.js?v=1"></script>
-  <script src="js/brand.js?v=4" defer></script>
+  <script src="js/vip-theme.js?v=2"></script>
+  <script src="js/brand.js?v=5" defer></script>
 </head>
-<body class="pb-20">
-  <nav class="sticky top-0 z-40 bg-black/50 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center justify-between">
+<body class="pb-24">
+  <nav class="sticky top-0 z-40 bg-black/55 backdrop-blur-xl border-b border-white/10 px-4 py-3 flex items-center justify-between">
     <a href="studio.html" class="text-sm text-slate-400">← Студия</a>
     <span class="font-cinzel text-amber-200 text-sm tracking-wide">VIP ЛОББИ</span>
     <a href="index.html" class="text-sm text-slate-400">Библиотека</a>
   </nav>
 
-  <main class="max-w-lg mx-auto px-4 pt-6 space-y-6" id="main">
-    <div id="gate" class="text-center py-16 text-slate-400">Проверка доступа…</div>
+  <main class="max-w-lg mx-auto px-4 pt-5 space-y-5" id="main">
+    <div class="text-center py-16 text-slate-400">Проверка доступа…</div>
   </main>
 
   <script>
@@ -45,14 +56,14 @@
           document.getElementById('main').innerHTML =
             '<div class="text-center py-16">' +
             '<p class="text-rose-300 mb-2">Доступ только для VIP-аккаунта</p>' +
-            '<p class="text-slate-500 text-sm mb-6">Войди как админ (Evil Fog Yggdrasil + GOD-KOD)</p>' +
             '<a href="studio.html" class="text-sky-400 text-sm">В студию</a></div>';
           return;
         }
 
         var presets = EfyVipTheme.PRESETS;
         var st = EfyVipTheme.loadState();
-        var activeId = st.customActive ? 'custom' : st.presetId || 'default';
+        var activeId = st.customActive ? null : st.presetId || 'default';
+        var cur = EfyVipTheme.getActiveTheme();
 
         var presetHtml = Object.keys(presets)
           .map(function (k) {
@@ -64,14 +75,13 @@
               (activeId === k ? 'active' : '') +
               '" style="background:linear-gradient(135deg,' +
               t.bg +
-              ',' +
+              ' 0%,' +
               t.accent +
-              ')">' +
-              '<span class="block text-center text-sm pt-3 drop-shadow">' +
+              ' 100%)">' +
               t.emoji +
               ' ' +
               esc(t.name) +
-              '</span></button>'
+              '</button>'
             );
           })
           .join('');
@@ -79,73 +89,64 @@
         var customs = EfyVipTheme.listCustoms();
         var customList =
           customs.length === 0
-            ? '<p class="text-xs text-slate-500">Пока нет сохранённых своих стилей</p>'
+            ? '<p class="text-xs text-slate-500">Пока нет сохранённых стилей — создай ниже</p>'
             : customs
                 .map(function (c, i) {
                   return (
                     '<button type="button" data-custom="' +
                     i +
-                    '" class="w-full text-left px-3 py-2.5 rounded-xl border border-white/10 text-sm">' +
+                    '" class="w-full text-left px-3 py-3 rounded-xl border border-white/10 text-sm flex justify-between items-center">' +
+                    '<span>' +
                     esc(c.name || 'Стиль ' + (i + 1)) +
-                    '</button>'
+                    '</span>' +
+                    '<span class="w-6 h-6 rounded-full" style="background:' +
+                    (c.accent || '#38bdf8') +
+                    '"></span></button>'
                   );
                 })
                 .join('');
 
-        var cur = EfyVipTheme.getActiveTheme();
-
         document.getElementById('main').innerHTML =
-          '<div class="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4">' +
-          '<div class="text-amber-200 font-medium text-sm mb-1">Только твой аккаунт</div>' +
-          '<p class="text-[11px] text-slate-400 leading-relaxed">Готовые режимы + свой стиль. Применяется ко всему сайту на этом устройстве. Другие пользователи не могут менять дизайн.</p></div>' +
-          '<section><h2 class="font-cinzel text-white text-sm mb-3">Готовые режимы</h2>' +
+          '<button type="button" id="btn-full-reset" class="w-full py-3.5 rounded-2xl border border-white/20 bg-white/5 text-sm text-slate-200 font-medium">↩ Вернуть всё как было (синий по умолчанию)</button>' +
+          '<p class="text-[11px] text-slate-500 -mt-2 leading-relaxed">Один тап — сброс темы VIP и акцента сайта к заводским.</p>' +
+          '<section>' +
+          '<h2 class="font-cinzel text-sm mb-2">Готовые режимы · тап = сразу применить</h2>' +
           '<div class="grid grid-cols-2 gap-2.5" id="presets">' +
           presetHtml +
           '</div></section>' +
           '<section class="rounded-2xl border border-white/10 p-4 space-y-3">' +
-          '<h2 class="font-cinzel text-white text-sm">Свой стиль</h2>' +
-          '<div class="grid grid-cols-2 gap-3 text-xs">' +
-          '<label class="flex items-center justify-between gap-2">Фон <input type="color" id="c-bg" value="' +
+          '<h2 class="font-cinzel text-sm">Быстрый свой стиль</h2>' +
+          '<p class="text-[11px] text-slate-500">Меняешь цвет — сайт обновляется сразу. Потом можно сохранить.</p>' +
+          '<div class="grid grid-cols-3 gap-3 text-[11px] text-slate-400">' +
+          '<label class="flex flex-col items-center gap-1">Фон<input type="color" id="c-bg" value="' +
           (cur.bg || '#030712') +
           '"></label>' +
-          '<label class="flex items-center justify-between gap-2">Фон 2 <input type="color" id="c-bg2" value="' +
+          '<label class="flex flex-col items-center gap-1">Фон 2<input type="color" id="c-bg2" value="' +
           (cur.bg2 || '#0a1525') +
           '"></label>' +
-          '<label class="flex items-center justify-between gap-2">Текст <input type="color" id="c-text" value="' +
+          '<label class="flex flex-col items-center gap-1">Текст<input type="color" id="c-text" value="' +
           (cur.text || '#e2e8f0') +
           '"></label>' +
-          '<label class="flex items-center justify-between gap-2">Приглуш. <input type="color" id="c-muted" value="' +
+          '<label class="flex flex-col items-center gap-1">Приглуш.<input type="color" id="c-muted" value="' +
           (cur.muted || '#94a3b8') +
           '"></label>' +
-          '<label class="flex items-center justify-between gap-2">Акцент <input type="color" id="c-accent" value="' +
+          '<label class="flex flex-col items-center gap-1">Акцент<input type="color" id="c-accent" value="' +
           (cur.accent || '#38bdf8') +
           '"></label>' +
-          '<label class="flex items-center justify-between gap-2">Акцент 2 <input type="color" id="c-accent2" value="' +
+          '<label class="flex flex-col items-center gap-1">Акцент 2<input type="color" id="c-accent2" value="' +
           (cur.accent2 || '#2563eb') +
           '"></label>' +
           '</div>' +
-          '<input id="c-name" type="text" placeholder="Название стиля" class="w-full px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm">' +
-          '<div class="flex gap-2">' +
-          '<button type="button" id="btn-preview" class="flex-1 py-2.5 rounded-xl border border-white/15 text-sm">Превью</button>' +
-          '<button type="button" id="btn-save-custom" class="flex-1 py-2.5 rounded-xl bg-amber-600/50 border border-amber-400/40 text-amber-50 text-sm">Сохранить стиль</button>' +
-          '</div></section>' +
-          '<section><h2 class="font-cinzel text-white text-sm mb-2">Сохранённые стили</h2><div class="space-y-2" id="custom-list">' +
+          '<input id="c-name" type="text" placeholder="Название (необязательно)" class="w-full px-3 py-2.5 rounded-xl bg-black/30 border border-white/10 text-sm">' +
+          '<button type="button" id="btn-save-custom" class="w-full py-3 rounded-xl bg-amber-600/45 border border-amber-400/40 text-amber-50 text-sm">Сохранить этот стиль</button>' +
+          '</section>' +
+          '<section><h2 class="font-cinzel text-sm mb-2">Мои стили</h2><div class="space-y-2" id="custom-list">' +
           customList +
-          '</div></section>' +
-          '<button type="button" id="btn-reset" class="w-full py-3 rounded-xl border border-white/10 text-sm text-slate-400">Сбросить к синему по умолчанию</button>';
-
-        document.getElementById('presets').onclick = function (e) {
-          var b = e.target.closest('[data-preset]');
-          if (!b) return;
-          EfyVipTheme.setPreset(b.dataset.preset);
-          document.querySelectorAll('[data-preset]').forEach(function (x) {
-            x.classList.toggle('active', x.dataset.preset === b.dataset.preset);
-          });
-        };
+          '</div></section>';
 
         function readCustom() {
           return {
-            name: document.getElementById('c-name').value.trim() || 'Мой стиль',
+            name: document.getElementById('c-name').value.trim() || 'Мой стиль ' + new Date().toLocaleTimeString(),
             bg: document.getElementById('c-bg').value,
             bg2: document.getElementById('c-bg2').value,
             text: document.getElementById('c-text').value,
@@ -158,16 +159,33 @@
           };
         }
 
-        document.getElementById('btn-preview').onclick = function () {
+        function livePreview() {
           EfyVipTheme.setCustom(readCustom());
+        }
+
+        ['c-bg', 'c-bg2', 'c-text', 'c-muted', 'c-accent', 'c-accent2'].forEach(function (id) {
+          document.getElementById(id).oninput = livePreview;
+        });
+
+        document.getElementById('presets').onclick = function (e) {
+          var b = e.target.closest('[data-preset]');
+          if (!b) return;
+          EfyVipTheme.setPreset(b.dataset.preset);
+          document.querySelectorAll('[data-preset]').forEach(function (x) {
+            x.classList.toggle('active', x.dataset.preset === b.dataset.preset);
+          });
         };
+
         document.getElementById('btn-save-custom').onclick = function () {
           EfyVipTheme.setCustom(readCustom());
           alert('Стиль сохранён');
           location.reload();
         };
-        document.getElementById('btn-reset').onclick = function () {
-          EfyVipTheme.setPreset('default');
+
+        document.getElementById('btn-full-reset').onclick = function () {
+          if (!confirm('Вернуть синий дизайн по умолчанию?')) return;
+          EfyVipTheme.resetToDefault();
+          alert('Готово — всё как было');
           location.reload();
         };
 
