@@ -18,13 +18,20 @@
         radial-gradient(ellipse 80% 50% at 50% 20%, rgba(56,189,248,0.35), transparent 55%),
         linear-gradient(165deg, #0a1525 0%, #061018 50%, #030a12 100%);
     }
+    #site-logo-mark {
+      width: 2.25rem; height: 2.25rem; border-radius: 9999px;
+      background: linear-gradient(135deg, #38bdf8, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 24px rgba(14,165,233,0.3);
+      overflow: hidden; flex-shrink: 0;
+    }
   </style>
 </head>
 <body class="min-h-screen overflow-x-hidden">
   <nav class="fixed top-0 inset-x-0 z-50 bg-[#030712]/85 backdrop-blur-2xl border-b border-sky-500/10">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
       <a href="index.html" class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-sky-400 to-blue-700 flex items-center justify-center shadow-lg shadow-sky-500/30">
+        <div id="site-logo-mark" data-site-logo>
           <span class="font-cinzel font-bold text-white text-sm">E</span>
         </div>
         <div>
@@ -69,7 +76,6 @@
         <button data-tag="Драма" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400">Драма</button>
         <button data-tag="Космос" class="tag-btn px-3 py-1.5 rounded-full border border-white/10 text-slate-400">Космос</button>
       </div>
-
       <div id="books-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5"></div>
       <p id="empty" class="hidden text-center text-slate-500 text-sm py-12">Ничего не найдено</p>
     </div>
@@ -93,6 +99,7 @@
   <footer class="py-8 border-t border-white/5 text-center text-slate-600 text-xs">Efyrium · Живые книги</footer>
 
   <script src="js/store.js"></script>
+  <script src="js/brand.js"></script>
   <script>
     var mode = 'all';
     var tagFilter = '';
@@ -187,7 +194,7 @@
     if (EfyStore.isLoggedIn()) {
       var p = EfyStore.getProfile();
       document.getElementById('nav-auth').textContent = p.displayName.split(' ')[0];
-      document.getElementById('nav-auth').href = 'studio.html';
+      document.getElementById('nav-auth').href = 'profile.html';
     }
     renderBooks();
   </script>
