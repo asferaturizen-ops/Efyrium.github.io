@@ -274,6 +274,18 @@
     save(KEYS.reading, r);
   }
   function getReadingStats(bookId) { return load(KEYS.reading, {})[bookId] || null; }
+  function publishedChapterCount(book) {
+    if (!book) return 0;
+    var chs = book.chapters;
+    if (!chs) return 0;
+    if (!Array.isArray(chs)) chs = Object.keys(chs).map(function (k) { return chs[k]; });
+    return chs.filter(function (c) {
+      if (!c) return false;
+      if (c.hidden === true) return false;
+      if (c.published === false || c.published === 'false' || c.published === 0) return false;
+      return true;
+    }).length;
+  }
   function getStylePresets() {
     var p = getProfile(); if (!p.loggedIn) return [];
     return load(KEYS.styles, {})[p.id] || [];
@@ -294,6 +306,8 @@
   function searchBooks(query, filters) {
     query = (query || '').toLowerCase().trim(); filters = filters || {};
     var books = getPublicBooks();
+    if (filters.favoritesOnly) books = books.filter(function (b) { return isFavorite(b.id); });
+    if (filters.likedOnly) books = books.filter(function (b) { return isLiked(b.id); });
     if (filters.tag) books = books.filter(function (b) {
       return (b.tags || []).some(function (t) { return t.toLowerCase() === filters.tag.toLowerCase(); });
     });
@@ -313,6 +327,7 @@
     getAllBooks: getAllBooks, getPublicBooks: getPublicBooks, getBook: getBook, getMyBooks: getMyBooks,
     canEditBook: canEditBook, createBook: createBook, updateBook: updateBook, deleteBook: deleteBook,
     addChapter: addChapter, updateChapter: updateChapter, deleteChapter: deleteChapter,
+    publishedChapterCount: publishedChapterCount,
     toggleLike: toggleLike, isLiked: isLiked, getLikeCount: getLikeCount,
     toggleFavorite: toggleFavorite, isFavorite: isFavorite, getFavorites: getFavorites,
     setReadingProgress: setReadingProgress, getReadingStats: getReadingStats,
@@ -332,6 +347,7 @@
   }
   function go() {
     load('js/brand.js');
+    load('js/public-data.js?v=1');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go);
   else go();
