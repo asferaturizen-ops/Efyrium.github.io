@@ -28,17 +28,30 @@
     box-shadow: 0 8px 24px rgba(14,165,233,0.3);
     overflow: hidden; flex-shrink: 0;
   }
+  .logo-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+  .logo-title {
+    font-family: Cinzel, serif;
+    font-size: 1rem;
+    color: #fff;
+    letter-spacing: 0.06em;
+    line-height: 1;
+    font-weight: 600;
+  }
 </style>
-<script src="js/brand.js?v=7" defer></script>
+<script src="js/brand.js?v=8" defer></script>
 </head>
 <body class="min-h-screen overflow-x-hidden">
   <nav class="fixed top-0 inset-x-0 z-50 bg-[#030712]/85 backdrop-blur-2xl border-b border-sky-500/10">
     <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-      <a href="index.html" class="flex items-center gap-2.5">
+      <a href="index.html" class="logo-link">
         <div id="site-logo-mark" data-site-logo>
           <span class="font-cinzel font-bold text-white text-sm">E</span>
         </div>
-        <div class="font-cinzel text-base text-white tracking-wide leading-none">Efyrium</div>
+        <span class="logo-title">EFYRIUM</span>
       </a>
       <div class="flex items-center gap-1" id="nav-actions">
         <a href="studio.html" class="px-3 py-2 rounded-full text-xs text-sky-200/90 hover:bg-sky-500/10">Студия</a>
@@ -84,15 +97,15 @@
 
   <script src="js/store.js"></script>
   <script src="js/search-people.js?v=2"></script>
-  <script src="js/efy-fix.js?v=1"></script>
+  <script src="js/efy-fix.js?v=2"></script>
   <script>
     (function () {
       function esc(s) {
         return String(s || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;');
+          .replace(/&/g, '&')
+          .replace(/</g, '<')
+          .replace(/>/g, '>')
+          .replace(/"/g, '"');
       }
       function chCount(book) {
         if (typeof EfyStore !== 'undefined' && EfyStore.publishedChapterCount)
