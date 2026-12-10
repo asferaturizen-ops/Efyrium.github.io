@@ -1,12 +1,11 @@
-/** Apply admin site brand (logo + accent) from localStorage to every page */
+/** Apply admin site brand + auto-load studio helpers */
 (function () {
-  function apply() {
+  function applyBrand() {
     var brand = {};
     try {
       brand = JSON.parse(localStorage.getItem('efy_site_brand') || '{}') || {};
     } catch (e) {}
 
-    // Logo circle(s)
     var marks = document.querySelectorAll('[data-site-logo], #site-logo-mark');
     marks.forEach(function (el) {
       if (brand.logo) {
@@ -19,12 +18,9 @@
       }
     });
 
-    // Accent color
     if (brand.accent) {
       document.documentElement.style.setProperty('--efy-accent', brand.accent);
       try {
-        var links = document.querySelectorAll('a.text-sky-300, .text-sky-400, .border-sky-500\\/30');
-        // soft: only primary gradient buttons if present
         var btns = document.querySelectorAll('.from-sky-500');
         btns.forEach(function (b) {
           b.style.background = 'linear-gradient(90deg,' + brand.accent + ',#1d4ed8)';
@@ -33,12 +29,25 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', apply);
-  } else {
-    apply();
+  function loadScript(src) {
+    if (document.querySelector('script[src="' + src + '"]')) return;
+    var s = document.createElement('script');
+    s.src = src;
+    s.defer = true;
+    document.head.appendChild(s);
   }
-  // re-apply shortly in case late paint
-  setTimeout(apply, 50);
-  setTimeout(apply, 400);
+
+  function boot() {
+    applyBrand();
+    var path = (location.pathname || '').toLowerCase();
+    if (path.indexOf('studio') >= 0) {
+      loadScript('js/studio-crop.js');
+      loadScript('js/studio-boost.js');
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  setTimeout(applyBrand, 50);
+  setTimeout(applyBrand, 400);
 })();
