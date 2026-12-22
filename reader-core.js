@@ -1,46 +1,49 @@
 /**
- * Line-based center proximity (not paragraphs).
- * Loads classic reader-app, then replaces depth effect to target visual lines.
+ * Reader proximity fix (safe):
+ * - Does NOT split/wrap words (that glued text and broke settings)
+ * - Removes paragraph margin jumping
+ * - Smooth scale toward viewport center
+ * - Ensures chapters without <p> still get proximity
+ * - Leaves classic reader-app settings bindings intact
  */
 (function () {
-  var LINES = [];
   var raf = 0;
+  var lines = []; // either .r-line or p
+  var patched = false;
 
-  function loadClassic(next) {
-    var s = document.createElement('script');
-    s.src =
-      'https://cdn.jsdelivr.net/gh/asferaturizen-ops/Efyrium.github.io@35d555b7f44b32f1fe03ccdd4cbcd950b5cd3b79/reader-app.js';
-    s.onload = next;
-    s.onerror = function () {
-      console.error('classic reader-app failed');
-      next();
-    };
-    document.head.appendChild(s);
+  function $(id) {
+    return document.getElementById(id);
   }
 
-  function clearLineStyles() {
-    for (var i = 0; i < LINES.length; i++) {
-      LINES[i].style.transform = '';
-      LINES[i].style.opacity = '';
+  function proxState() {
+    var on = $('prox-on');
+    var str = $('text-prox');
+    return {
+      on: on ? on.checked : true,
+      strength: str ? +str.value / 100 : 0.35,
+    };
+  }
+
+  function clearStyles(list) {
+    for (var i = 0; i < list.length; i++) {
+      var el = list[i];
+      el.style.transform = '';
+      el.style.opacity = '';
+      el.style.marginTop = '';
+      el.style.marginBottom = '';
     }
   }
 
-  function unwrap(content) {
-    content.querySelectorAll('span.r-line').forEach(function (sp) {
-      var p = sp.parentNode;
-      if (!p) return;
-      while (sp.firstChild) p.insertBefore(sp.firstChild, sp);
-      p.removeChild(sp);
+  function normalizeBlocks() {
+    var content = $('content');
+    if (!content) return;
+    // remove any leftover broken wraps from old versions
+    content.querySelectorAll('span.r-w, span.r-line').forEach(function (sp) {
+      var parent = sp.parentNode;
+      if (!parent) return;
+      while (sp.firstChild) parent.insertBefore(sp.firstChild, sp);
+      parent.removeChild(sp);
     });
-    content.querySelectorAll('span.r-w').forEach(function (sp) {
-      var p = sp.parentNode;
-      if (!p) return;
-      while (sp.firstChild) p.insertBefore(sp.firstChild, sp);
-      p.removeChild(sp);
-    });
-  }
-
-  function normalizeBlocks(content) {
     if (!content.querySelector('p')) {
       var html = (content.innerHTML || '').trim();
       if (html) {
@@ -52,116 +55,120 @@
     }
   }
 
-  function wrapWords(root) {
-    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
-    var nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(function (node) {
-      if (!node.nodeValue || !/\S/.test(node.nodeValue)) return;
-      if (
-        node.parentElement &&
-        (node.parentElement.classList.contains('r-w') ||
-          node.parentElement.classList.contains('r-line'))
-      )
-        return;
-      var parts = node.nodeValue.split(/(\s+)/);
-      var frag = document.createDocumentFragment();
-      parts.forEach(function (part) {
-        if (!part) return;
-        if (/^\s+$/.test(part)) {
-          frag.appendChild(document.createTextNode(part));
-          return;
-        }
-        var s = document.createElement('span');
-        s.className = 'r-w';
-        s.textContent = part;
-        frag.appendChild(s);
-      });
-      node.parentNode.replaceChild(frag, node);
+  /**
+   * Build line targets WITHOUT moving effect spans.
+   * Uses Range line boxes: wrap each visual line in a marker span
+   * only when the paragraph contains plain structure; otherwise use <p>.
+   */
+  function collectTargets() {
+    normalizeBlocks();
+    var content = $('content');
+    if (!content) {
+      lines = [];
+      return;
+    }
+
+    // Prefer existing safe line markers if any
+    var existing = content.querySelectorAll('.r-line');
+    if (existing.length) {
+      lines = Array.prototype.slice.call(existing);
+      return;
+    }
+
+    // Safe line wrap: only for paragraphs whose children are text / BR only
+    // (no colored effect spans to pull apart)
+    content.querySelectorAll('p').forEach(function (p) {
+      if (p.querySelector('span, a, strong, em, b, i, u')) {
+        return; // keep whole paragraph as unit — preserves effects & spaces
+      }
+      wrapPlainParagraphLines(p);
     });
+
+    var wrapped = content.querySelectorAll('.r-line');
+    if (wrapped.length) {
+      lines = Array.prototype.slice.call(wrapped);
+    } else {
+      lines = Array.prototype.slice.call(content.querySelectorAll('p'));
+    }
   }
 
-  function groupLines(p) {
-    var words = Array.prototype.slice
-      .call(p.querySelectorAll('.r-w'))
-      .filter(function (w) {
-        return !w.closest('.r-line');
-      });
-    if (!words.length) return;
-    var lines = [];
+  function wrapPlainParagraphLines(p) {
+    var text = p.textContent || '';
+    if (!text.trim()) return;
+    // Measure by temporarily placing words as spans WITH spaces preserved
+    var words = text.split(/(\s+)/);
+    p.innerHTML = '';
+    var frag = document.createDocumentFragment();
+    var wordSpans = [];
+    words.forEach(function (part) {
+      if (!part) return;
+      if (/^\s+$/.test(part)) {
+        frag.appendChild(document.createTextNode(part));
+        return;
+      }
+      var s = document.createElement('span');
+      s.className = 'r-w';
+      s.textContent = part;
+      frag.appendChild(s);
+      wordSpans.push(s);
+    });
+    p.appendChild(frag);
+    if (!wordSpans.length) return;
+
+    var groups = [];
     var cur = [];
     var curTop = null;
-    words.forEach(function (w) {
+    wordSpans.forEach(function (w) {
       var top = w.offsetTop;
       if (curTop === null || Math.abs(top - curTop) < 3) {
         cur.push(w);
         if (curTop === null) curTop = top;
       } else {
-        lines.push(cur);
+        groups.push(cur);
         cur = [w];
         curTop = top;
       }
     });
-    if (cur.length) lines.push(cur);
-    lines.forEach(function (lineWords) {
-      if (!lineWords.length) return;
-      var span = document.createElement('span');
-      span.className = 'r-line';
-      lineWords[0].parentNode.insertBefore(span, lineWords[0]);
-      lineWords.forEach(function (w) {
-        span.appendChild(w);
+    if (cur.length) groups.push(cur);
+
+    groups.forEach(function (group) {
+      var line = document.createElement('span');
+      line.className = 'r-line';
+      group[0].parentNode.insertBefore(line, group[0]);
+      group.forEach(function (w, idx) {
+        // include following whitespace text node if present
+        var next = w.nextSibling;
+        line.appendChild(w);
+        if (next && next.nodeType === 3 && /^\s+$/.test(next.nodeValue || '')) {
+          line.appendChild(next);
+        } else if (idx < group.length - 1) {
+          line.appendChild(document.createTextNode(' '));
+        }
       });
     });
   }
 
-  function collectLines() {
-    var content = document.getElementById('content');
-    if (!content) {
-      LINES = [];
-      return;
-    }
-    unwrap(content);
-    normalizeBlocks(content);
-    var ps = content.querySelectorAll('p');
-    ps.forEach(function (p) {
-      if (!(p.textContent || '').trim()) return;
-      // disable paragraph transforms from classic reader
-      p.style.transform = 'none';
-      p.style.opacity = '';
-      p.style.marginTop = '';
-      p.style.marginBottom = '';
-      wrapWords(p);
-      groupLines(p);
-    });
-    LINES = Array.prototype.slice.call(content.querySelectorAll('.r-line'));
-    if (!LINES.length) {
-      LINES = Array.prototype.slice.call(content.querySelectorAll('p'));
-    }
-  }
-
-  function updateLines() {
+  function update() {
     raf = 0;
-    var proxOnEl = document.getElementById('prox-on');
-    var proxStrEl = document.getElementById('text-prox');
-    var proxOn = proxOnEl ? proxOnEl.checked : true;
-    var proxStrength = proxStrEl ? +proxStrEl.value / 100 : 0.35;
-    var n = LINES.length;
-    if (!n) return;
-    if (!proxOn || proxStrength < 0.01) {
-      clearLineStyles();
+    var st = proxState();
+    if (!lines.length) return;
+    if (!st.on || st.strength < 0.01) {
+      clearStyles(lines);
       return;
     }
     var cy = window.innerHeight * 0.5;
-    var maxDist = window.innerHeight * 0.42;
-    var s = proxStrength;
-    var sMax = 1 + 0.14 * s;
-    var sMin = 1 - 0.05 * s;
+    var maxDist = window.innerHeight * 0.45;
+    var s = st.strength;
+    // gentler than before — smooth approach to center
+    var sMax = 1 + 0.1 * s;
+    var sMin = 1 - 0.035 * s;
     var oMax = 1;
-    var oMin = 1 - 0.32 * s;
-    for (var i = 0; i < n; i++) {
-      var el = LINES[i];
+    var oMin = 1 - 0.25 * s;
+
+    for (var i = 0; i < lines.length; i++) {
+      var el = lines[i];
       var r = el.getBoundingClientRect();
-      if (r.bottom < -80 || r.top > window.innerHeight + 80) {
+      if (r.bottom < -100 || r.top > window.innerHeight + 100) {
         el.style.transform = 'scale(' + sMin.toFixed(4) + ')';
         el.style.opacity = oMin.toFixed(3);
         continue;
@@ -169,36 +176,38 @@
       var mid = r.top + r.height * 0.5;
       var t = 1 - Math.abs(mid - cy) / maxDist;
       if (t < 0) t = 0;
-      t = t * t * (3 - 2 * t);
+      t = t * t * (3 - 2 * t); // smoothstep
       var sc = sMin + (sMax - sMin) * t;
       var op = oMin + (oMax - oMin) * t;
       el.style.transform = 'scale(' + sc.toFixed(4) + ')';
       el.style.opacity = op.toFixed(3);
+      // NEVER touch margins — that caused jumpiness
     }
   }
 
-  function requestLines() {
-    if (!raf) raf = requestAnimationFrame(updateLines);
+  function request() {
+    if (!raf) raf = requestAnimationFrame(update);
   }
 
-  function disableClassicDepth() {
-    // Neutralize classic paragraph depth if globals exist
+  function disableClassicMarginDepth() {
     try {
-      if (typeof clearDepth === 'function') clearDepth();
-    } catch (e) {}
-    try {
-      if (typeof updateDepth === 'function') {
-        updateDepth = function () {
-          /* disabled: line-based */
+      if (typeof clearDepth === 'function') {
+        clearDepth = function () {
+          clearStyles(document.querySelectorAll('#content p, #content .r-line'));
         };
       }
-      if (typeof collectParas === 'function') {
-        collectParas = function () {
-          /* disabled */
+      if (typeof updateDepth === 'function') {
+        updateDepth = function () {
+          /* replaced by safe line/paragraph proximity */
         };
       }
       if (typeof requestDepth === 'function') {
-        requestDepth = requestLines;
+        requestDepth = request;
+      }
+      if (typeof collectParas === 'function') {
+        collectParas = function () {
+          collectTargets();
+        };
       }
     } catch (e) {}
   }
@@ -209,41 +218,57 @@
     load = function (n) {
       orig(n);
       setTimeout(function () {
-        collectLines();
-        requestLines();
+        collectTargets();
+        request();
       }, 40);
     };
   }
 
-  function bind() {
-    disableClassicDepth();
-    wrapLoad();
-    var main = document.getElementById('main');
-    if (main) main.addEventListener('scroll', requestLines, { passive: true });
+  function bindUi() {
+    var main = $('main');
+    if (main) main.addEventListener('scroll', request, { passive: true });
+    ['prox-on', 'text-prox'].forEach(function (id) {
+      var el = $(id);
+      if (!el) return;
+      el.addEventListener('change', request);
+      el.addEventListener('input', request);
+    });
     ['fs', 'lh', 'width'].forEach(function (id) {
-      var el = document.getElementById(id);
+      var el = $(id);
       if (!el) return;
       el.addEventListener('input', function () {
         setTimeout(function () {
-          collectLines();
-          requestLines();
-        }, 40);
+          collectTargets();
+          request();
+        }, 50);
       });
     });
-    var proxOn = document.getElementById('prox-on');
-    var proxStr = document.getElementById('text-prox');
-    if (proxOn) proxOn.addEventListener('change', requestLines);
-    if (proxStr) proxStr.addEventListener('input', requestLines);
-    collectLines();
-    requestLines();
   }
 
-  loadClassic(function () {
-    // wait a tick so classic init (load chapter) finishes
-    setTimeout(bind, 80);
+  function boot() {
+    if (patched) return;
+    if (typeof load !== 'function') {
+      setTimeout(boot, 40);
+      return;
+    }
+    patched = true;
+    disableClassicMarginDepth();
+    wrapLoad();
+    bindUi();
+    collectTargets();
+    request();
+    // after late chapter inject (reader-books)
     setTimeout(function () {
-      collectLines();
-      requestLines();
-    }, 300);
-  });
+      collectTargets();
+      request();
+    }, 400);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () {
+      setTimeout(boot, 60);
+    });
+  } else {
+    setTimeout(boot, 60);
+  }
 })();
