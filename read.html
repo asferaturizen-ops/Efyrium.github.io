@@ -9,22 +9,11 @@
   <style>
     body { font-family: Inter, system-ui, sans-serif; background: #030712; color: #e2e8f0; }
     .font-cinzel { font-family: Cinzel, serif; }
-    .reader-body {
-      font-family: Lora, Georgia, serif;
-      font-size: 18px;
-      line-height: 1.85;
-      color: #e0f2fe;
-    }
+    .reader-body { font-family: Lora, Georgia, serif; font-size: 18px; line-height: 1.85; color: #e0f2fe; }
     .reader-body p { margin: 0 0 1.1em; }
     .fx-glow { color: #7dd3fc; text-shadow: 0 0 12px #38bdf8; }
     .fx-moon { color: #f8fafc; text-shadow: 0 0 14px #e0f2fe, 0 0 24px #7dd3fc; }
-    .fx-blood { color: #f87171; text-shadow: 0 0 10px #ef4444; }
-    .fx-fire { color: #fb923c; text-shadow: 0 0 10px rgba(249,115,22,.5); }
-    .fx-ice { color: #a5f3fc; text-shadow: 0 0 10px rgba(34,211,238,.45); }
     .fx-gold { color: #fbbf24; text-shadow: 0 0 10px rgba(251,191,36,.45); }
-    .fx-shadow { color: #94a3b8; }
-    .fx-pulse { animation: softPulse 2.4s ease-in-out infinite; }
-    @keyframes softPulse { 0%,100%{ opacity:1 } 50%{ opacity:.75 } }
   </style>
 </head>
 <body class="min-h-screen">
@@ -64,8 +53,9 @@
     </div>
   </main>
 
-  <script src="js/store.js"></script>
-  <script src="js/official-chapters.js?v=3"></script>
+  <!-- Pin scripts to known-good commits so text opens even if Pages cache lags -->
+  <script src="https://cdn.jsdelivr.net/gh/asferaturizen-ops/Efyrium.github.io@3e595df21396be1f57b4f9ebd58134b8d95f81ce/js/store.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/asferaturizen-ops/Efyrium.github.io@9855628e331257a089bf09609cf2a84aa8a2a3b8/js/official-chapters.js"></script>
   <script>
     const params = new URLSearchParams(location.search);
     const bookId = params.get('id');
@@ -76,6 +66,10 @@
     }
 
     function start() {
+      if (!window.EfyStore) {
+        document.getElementById('content').innerHTML = '<p class="text-slate-400 text-center">Ошибка загрузки. Обнови страницу.</p>';
+        return;
+      }
       const book = bookId ? EfyStore.getBook(bookId) : null;
       if (!book) {
         location.replace('index.html');
@@ -162,7 +156,7 @@
       render();
     }
 
-    setTimeout(start, 50);
+    setTimeout(start, 80);
   </script>
 </body>
 </html>
