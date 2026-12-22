@@ -2,55 +2,35 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Сияющий Дух Эфи Верховный — Efyrium</title>
-<style>
-html,body{margin:0;height:100%;background:#030712;color:#94a3b8;font-family:system-ui,sans-serif}
-#boot{padding:2.5rem 1.25rem;text-align:center;line-height:1.5}
-#boot a{color:#38bdf8}
-</style>
+<style>html,body{margin:0;background:#030712;color:#94a3b8;font-family:system-ui,sans-serif}#boot{padding:2rem;text-align:center}</style>
 </head>
 <body>
 <p id="boot">Загрузка читалки…</p>
 <script>
 (function () {
-  var SNAP =
-    'https://cdn.jsdelivr.net/gh/asferaturizen-ops/Efyrium.github.io@35d555b7f44b32f1fe03ccdd4cbcd950b5cd3b79/';
-  var PAGE = SNAP + 'reader.html';
-
-  function fail(err) {
-    var el = document.getElementById('boot');
-    if (el) {
-      el.innerHTML =
-        'Не удалось загрузить читалку.<br><br>' +
-        '<a href="' + PAGE + '">Открыть стабильную версию</a>';
-    }
-    console.error(err);
-  }
-
-  fetch(PAGE, { cache: 'no-store' })
-    .then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      return r.text();
+  var files = ['reader.part0.html', 'reader.part1.html', 'reader.part2.html'];
+  Promise.all(
+    files.map(function (f) {
+      return fetch(f + '?v=1', { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error(f + ' ' + r.status);
+        return r.text();
+      });
     })
-    .then(function (html) {
-      // Absolute CDN URLs for all relative assets
-      html = html.replace(
-        /(src|href)=["'](?!https?:|data:|\/\/)([^"']+)["']/g,
-        function (_, attr, path) {
-          return attr + '="' + SNAP + path.replace(/^\.\//, '') + '"';
-        }
-      );
-      // Hide thin center line if present in classic CSS
-      html = html.replace(
-        '</head>',
-        '<style>.spotlight::after{display:none!important}</style></head>'
-      );
+  )
+    .then(function (parts) {
       document.open();
-      document.write(html);
+      document.write(parts.join(''));
       document.close();
     })
-    .catch(fail);
+    .catch(function (e) {
+      var el = document.getElementById('boot');
+      if (el)
+        el.innerHTML =
+          'Ошибка загрузки.<br><a style="color:#38bdf8" href="https://asferaturizen-ops.github.io/Efyrium.github.io/">На главную</a>';
+      console.error(e);
+    });
 })();
 </script>
 </body>
