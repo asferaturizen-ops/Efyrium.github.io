@@ -4,7 +4,24 @@
 <script src="js/theme-boot.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Efyrium</title>
+<title>Efyrium — живые книги с атмосферой</title>
+<meta name="description" content="Efyrium — платформа живых книг: читай и создавай истории с атмосферой, эффектами и удобной читалкой. Книги, студия автора, темы оформления.">
+<meta name="keywords" content="Efyrium, Эфириум, живые книги, читать онлайн, веб-новелла, фэнтези, студия автора, атмосферное чтение">
+<meta name="author" content="Efyrium">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://asferaturizen-ops.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Efyrium">
+<meta property="og:title" content="Efyrium — живые книги с атмосферой">
+<meta property="og:description" content="Читай и создавай живые книги с атмосферой в каждой главе. Efyrium.">
+<meta property="og:url" content="https://asferaturizen-ops.github.io/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Efyrium — живые книги">
+<meta name="twitter:description" content="Платформа живых книг с атмосферой и студией автора.">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"Efyrium","alternateName":["Эфириум","Efyrium Books"],"url":"https://asferaturizen-ops.github.io/","description":"Платформа живых книг с атмосферой","inLanguage":"ru"}
+</script>
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -28,18 +45,10 @@
     box-shadow: 0 8px 24px rgba(14,165,233,0.3);
     overflow: hidden; flex-shrink: 0;
   }
-  .logo-link {
-    display: flex;
-    align-items: center;
-    gap: 0.65rem;
-  }
+  .logo-link { display: flex; align-items: center; gap: 0.65rem; }
   .logo-title {
-    font-family: Cinzel, serif;
-    font-size: 1rem;
-    color: #fff;
-    letter-spacing: 0.06em;
-    line-height: 1;
-    font-weight: 600;
+    font-family: Cinzel, serif; font-size: 1rem; color: #fff;
+    letter-spacing: 0.06em; line-height: 1; font-weight: 600;
   }
 </style>
 <script src="js/brand.js?v=8" defer></script>
@@ -102,10 +111,10 @@
     (function () {
       function esc(s) {
         return String(s || '')
-          .replace(/&/g, '&')
-          .replace(/</g, '<')
-          .replace(/>/g, '>')
-          .replace(/"/g, '"');
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
       function chCount(book) {
         if (typeof EfyStore !== 'undefined' && EfyStore.publishedChapterCount)
