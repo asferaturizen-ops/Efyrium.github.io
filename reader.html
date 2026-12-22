@@ -5,33 +5,53 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Сияющий Дух Эфи Верховный — Efyrium</title>
 <style>
-  html, body {
-    margin: 0;
-    height: 100%;
-    background: #030712;
-    overflow: hidden;
-  }
-  iframe {
-    border: 0;
-    width: 100%;
-    height: 100%;
-    display: block;
-    background: #030712;
-  }
+html,body{margin:0;height:100%;background:#030712;color:#94a3b8;font-family:system-ui,sans-serif}
+#boot{padding:2.5rem 1.25rem;text-align:center;line-height:1.5}
+#boot a{color:#38bdf8}
 </style>
 </head>
 <body>
-<!--
-  Stable classic reader build (known-good commit).
-  Text, spacing, and reader settings work.
-  Served via jsDelivr from the pinned working snapshot.
--->
-<iframe
-  id="efy-reader"
-  title="Efyrium Reader"
-  src="https://cdn.jsdelivr.net/gh/asferaturizen-ops/Efyrium.github.io@35d555b7f44b32f1fe03ccdd4cbcd950b5cd3b79/reader.html"
-  allow="fullscreen"
-  allowfullscreen
-></iframe>
+<p id="boot">Загрузка читалки…</p>
+<script>
+(function () {
+  var SNAP =
+    'https://cdn.jsdelivr.net/gh/asferaturizen-ops/Efyrium.github.io@35d555b7f44b32f1fe03ccdd4cbcd950b5cd3b79/';
+  var PAGE = SNAP + 'reader.html';
+
+  function fail(err) {
+    var el = document.getElementById('boot');
+    if (el) {
+      el.innerHTML =
+        'Не удалось загрузить читалку.<br><br>' +
+        '<a href="' + PAGE + '">Открыть стабильную версию</a>';
+    }
+    console.error(err);
+  }
+
+  fetch(PAGE, { cache: 'no-store' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.text();
+    })
+    .then(function (html) {
+      // Absolute CDN URLs for all relative assets
+      html = html.replace(
+        /(src|href)=["'](?!https?:|data:|\/\/)([^"']+)["']/g,
+        function (_, attr, path) {
+          return attr + '="' + SNAP + path.replace(/^\.\//, '') + '"';
+        }
+      );
+      // Hide thin center line if present in classic CSS
+      html = html.replace(
+        '</head>',
+        '<style>.spotlight::after{display:none!important}</style></head>'
+      );
+      document.open();
+      document.write(html);
+      document.close();
+    })
+    .catch(fail);
+})();
+</script>
 </body>
 </html>
