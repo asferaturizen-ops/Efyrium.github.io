@@ -13,15 +13,37 @@
     var src =
       'https://cdn.jsdelivr.net/gh/asferaturizen-ops/Efyrium.github.io@8cb655eee2813741b0570493c4a09439dc324443/reader.html';
     var html = await (await fetch(src, { cache: 'no-store' })).text();
-    // Line-based proximity loader instead of classic paragraph scale
-    html = html.replace(
-      'https://cdn.jsdelivr.net/gh/asferaturizen-ops/Efyrium.github.io@35d555b7f44b32f1fe03ccdd4cbcd950b5cd3b79/reader-app.js',
-      'reader-app.js?v=line-prox-3'
-    );
+
+    // Keep CLASSIC reader-app (settings work). Add safe proximity patch after it.
+    var classic =
+      'https://cdn.jsdelivr.net/gh/asferaturizen-ops/Efyrium.github.io@35d555b7f44b32f1fe03ccdd4cbcd950b5cd3b79/reader-app.js';
+    if (html.indexOf(classic) >= 0) {
+      html = html.replace(
+        classic,
+        classic +
+          '"></script>\n<script src="reader-core.js?v=prox-safe-5'
+      );
+    } else {
+      html = html.replace(
+        '</body>',
+        '<script src="reader-core.js?v=prox-safe-5"></script></body>'
+      );
+    }
+
+    // CSS: line markers + never collapse spaces; no forced p transform from old CSS
     html = html.replace(
       '.reader-text p{margin:0 0 1.15em;transform-origin:center center;will-change:transform,opacity}',
-      '.reader-text p{margin:0 0 1.15em}.reader-text .r-line{display:block;width:100%;transform-origin:center center;will-change:transform,opacity}.reader-text .r-w{display:inline}'
+      '.reader-text p{margin:0 0 1.15em;transform-origin:center center}' +
+        '.reader-text .r-line{display:block;width:100%;transform-origin:center center;will-change:transform,opacity}' +
+        '.reader-text .r-w{display:inline;white-space:normal}'
     );
+
+    // Hide thin center hairline if present
+    html = html.replace(
+      '</head>',
+      '<style>.spotlight::after{display:none!important}</style></head>'
+    );
+
     document.open();
     document.write(html);
     document.close();
